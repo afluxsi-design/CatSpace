@@ -128,7 +128,7 @@
       margin-bottom: 12px;
     }
 
-    textarea, select {
+    textarea, select, input[type="number"] {
       width: 100%;
       border: 1px solid var(--line);
       background: #fff;
@@ -144,7 +144,7 @@
       resize: vertical;
     }
 
-    textarea:focus, select:focus {
+    textarea:focus, select:focus, input[type="number"]:focus {
       border-color: var(--accent);
     }
 
@@ -157,7 +157,7 @@
       margin-top: 22px;
     }
 
-    select {
+    select, input[type="number"] {
       height: 49px;
       padding: 0 13px;
     }
@@ -368,6 +368,20 @@
       .category { padding: 18px; }
       .results-heading { align-items: start; flex-direction: column; }
     }
+    .advanced { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 15px; }
+    .advanced summary { cursor: pointer; font-size: 13px; color: var(--accent-dark); }
+    .advanced .field-label { letter-spacing: 1px; }
+    .compare-choice { display: block; margin-top: 15px; font-size: 13px; cursor: pointer; }
+    .compare-choice input { accent-color: var(--accent); }
+    .comparison { margin-top: 25px; padding: 20px; border: 1px solid var(--line); background: var(--surface); }
+    .comparison h3 { font: 400 24px var(--serif); margin: 0; }
+    .compare-scroll { overflow-x: auto; margin-top: 15px; }
+    .compare-table { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+    .compare-table th, .compare-table td { border: 1px solid var(--line); padding: 12px; text-align: left; vertical-align: top; min-width: 130px; }
+    .compare-table th { background: var(--soft); }
+    .secondary-button { border: 1px solid var(--accent); background: transparent; color: var(--accent-dark); padding: 8px 12px; cursor: pointer; }
+    .secondary-button:disabled { opacity: .5; cursor: default; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 
@@ -397,7 +411,7 @@
 
       <textarea
         id="needs" maxlength="300"
-        placeholder="Example: I have a large cat and limited floor space. I'm looking for a sturdy wall-mounted climbing setup..."
+        placeholder="Example: window perch for a 20 lb cat, or cat tree for two cats..."
       ></textarea>
 
       <div class="filter-row">
@@ -442,6 +456,29 @@
         </div>
       </div>
 
+      <details class="advanced">
+        <summary>Advanced fit filters (optional)</summary>
+        <div class="filter-row">
+          <label class="field-label">HEAVIEST CAT (LB)<input type="number" min="0.1" step="any" data-filter="catWeightLb"></label>
+          <label class="field-label">NUMBER OF CATS<input type="number" min="1" max="100" step="1" data-filter="catCount"></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">FLOOR WIDTH (IN)<input type="number" min="0.1" step="any" data-filter="floorWidthIn"></label>
+          <label class="field-label">FLOOR DEPTH (IN)<input type="number" min="0.1" step="any" data-filter="floorDepthIn"></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">MAXIMUM HEIGHT (IN)<input type="number" min="0.1" step="any" data-filter="maxHeightIn"></label>
+          <label class="field-label">GLASS WIDTH (IN)<input type="number" min="0.1" step="any" data-filter="glassWidthIn"></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">GLASS HEIGHT (IN)<input type="number" min="0.1" step="any" data-filter="glassHeightIn"></label>
+          <label class="field-label">GLASS SURFACE<select data-filter="glassSurface"><option value="">Not specified</option><option value="smooth-undivided">Smooth, uninterrupted</option><option value="textured">Textured</option><option value="divided">Divided</option><option value="louvered">Louvered</option></select></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">DRILLING PERMISSION<select data-filter="noDrill"><option value="">Not specified</option><option value="true">No drilling</option><option value="false">Drilling allowed</option></select></label>
+          <label class="field-label">WALL MOUNTING POINTS<select data-filter="wallMountConfirmed"><option value="">Not confirmed</option><option value="true">Confirmed per manufacturer</option></select></label>
+        </div>
+      </details>
       <p id="query-guidance" role="status" class="helper"></p>
       <button class="primary-button" id="search-button" disabled>
         FIND MY MATCH
@@ -489,12 +526,17 @@
       </div>
 
       <div class="result-grid" id="result-grid"></div>
+      <section class="comparison" id="comparison" aria-label="Compare products" hidden>
+        <h3>Compare your listings</h3>
+        <p class="helper" id="compare-count" aria-live="polite">0 of 4 selected</p>
+        <button class="secondary-button" id="compare-clear" type="button" disabled>Clear selection</button>
+        <div class="compare-scroll" id="compare-results" aria-live="polite"></div>
+      </section>
     </section>
 
     <section class="disclosure">
       <strong>Affiliate disclosure:</strong>
-      CatSpace Guide may earn a commission from qualifying purchases
-      made through Amazon links. This does not affect our editorial assessments.
+      Amazon affiliate links are currently disabled pending authorization.
     </section>
   </main>
 
@@ -506,247 +548,7 @@
     <p>© <span id="year"></span> CatSpace Guide. All rights reserved.</p>
   </footer>
 
-  <script type="module">
-    import {findV06} from "/assets/v06/finder-v06.mjs";
-    const categoryNames = {
-      "CAT-TREE": "Large Cat Trees",
-      "CAT-WALL": "Cat Wall Furniture",
-      "CAT-WINDOW": "Window Perches"
-    };
-
-    const needsInput = document.getElementById("needs");
-    const categoryInput = document.getElementById("category");
-    const catSizeInput = document.getElementById("cat-size");
-    const spaceInput = document.getElementById("space");
-    const mountingInput = document.getElementById("mounting");
-    const searchButton = document.getElementById("search-button");
-    const resultsSection = document.getElementById("results");
-    const resultGrid = document.getElementById("result-grid");
-    const resultsCount = document.getElementById("results-count");
-
-    let products = [];
-
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-
-    async function loadProducts() {
-      try {
-        const response = await fetch("/api/products", {
-          headers: { "Accept": "application/json" }
-        });
-
-        if (!response.ok) throw new Error("Catalog unavailable");
-
-        const data = await response.json();
-        products = Array.isArray(data.products) ? data.products : [];
-      } catch (error) {
-        products = [];
-        console.error("CatSpace catalog could not be loaded:", error);
-      }
-    }
-
-    function normalize(value) {
-      return String(value || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-    }
-
-    function scoreProduct(product, words, description, selectedCategory, catSize, space, mounting) {
-      let score = 1;
-
-      const searchable = normalize([
-        product.name,
-        product.brand,
-        product.category_name,
-        product.category_id,
-        product.subcategory,
-        product.variant,
-        product.short_description,
-        product.editorial_summary
-      ].join(" "));
-
-      if (selectedCategory !== "all") {
-        if (product.category_id !== selectedCategory) return -1;
-        score += 5;
-      }
-
-      words.forEach(word => {
-        if (word.length > 2 && searchable.includes(word)) score += 2;
-      });
-
-      if (description.includes("large") &&
-          searchable.includes("large")) score += 2;
-
-      if (catSize === "large" &&
-          searchable.includes("large")) score += 2;
-
-      if (catSize === "multiple" &&
-          searchable.includes("multiple")) score += 2;
-
-      // These are editorial relevance signals, not claims about product safety.
-      const category = product.category_id;
-      if (space === "limited") {
-        if (category === "CAT-WALL") score += 3;
-        if (category === "CAT-WINDOW") score += 2;
-        if (category === "CAT-TREE") score -= 2;
-      }
-      if (space === "open" && category === "CAT-TREE") score += 1;
-
-      if (mounting === "wall" && category !== "CAT-WALL") return -1;
-      if (mounting === "window" && category !== "CAT-WINDOW") return -1;
-      if (mounting === "floor" && category !== "CAT-TREE") return -1;
-
-      return score;
-    }
-
-    function createProductCard(product) {
-      const card = document.createElement("article");
-      card.className = "product-card";
-
-      const category = document.createElement("span");
-      category.className = "product-category";
-      category.textContent =
-        categoryNames[product.category_id] || "CAT FURNITURE";
-
-      const title = document.createElement("h3");
-      title.textContent = product.name || "Cat furniture";
-
-      const brand = document.createElement("p");
-      brand.className = "product-brand";
-      brand.textContent = product.brand || "";
-
-      const verification = document.createElement("span");
-      verification.className = "product-category";
-      verification.textContent = "VERIFIED CATALOG LISTING";
-
-      const description = document.createElement("p");
-      description.className = "product-description";
-      description.textContent =
-        product.editorial_summary ||
-        product.short_description ||
-        "Explore the available product information.";
-
-      card.append(category, verification, title, brand, description);
-
-      if (product.amazon_url) {
-        const link = document.createElement("a");
-        link.className = "product-link";
-        link.href = product.amazon_url;
-        link.target = "_blank";
-        link.rel = "nofollow sponsored noopener";
-        link.textContent = "VIEW ON AMAZON →";
-        card.append(link);
-      }
-
-      return card;
-    }
-
-    function showEmptyState(message) {
-      resultGrid.innerHTML = "";
-
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.style.gridColumn = "1 / -1";
-
-      const symbol = document.createElement("div");
-      symbol.className = "empty-symbol";
-      symbol.textContent = "C";
-
-      const title = document.createElement("h3");
-      title.textContent = "We're preparing your recommendations.";
-
-      const description = document.createElement("p");
-      description.textContent = message;
-
-      empty.append(symbol, title, description);
-      resultGrid.append(empty);
-      resultsCount.textContent = "Catalog update in progress";
-    }
-
-    function searchProducts() {
-      const map = {"CAT-TREE":"trees","CAT-WALL":"wall","CAT-WINDOW":"window"};
-      const selected = map[categoryInput.value] || ({wall:"wall",window:"window",floor:"trees"})[mountingInput.value];
-      const analysis = findV06({input:{query:needsInput.value,category:selected,filters:{}},catalog:[],reviews:[],mode:"public"});
-      document.getElementById("query-guidance").textContent = analysis.reason || analysis.guidance || "Choose a furniture category to begin.";
-      if (analysis.status === "clarify") { resultsSection.hidden=true; return; }
-      const inferredCategory = Object.keys(map).find(k=>map[k]===analysis.category);
-      if (Object.keys(analysis.filters || {}).length) { resultsSection.hidden=false; showEmptyState("Your specific measurements or requirements need verified product specifications. No compatibility claim can be made yet."); return; }
-      const description = normalize(needsInput.value);
-      const selectedCategory = categoryInput.value === "all" ? (inferredCategory || "all") : categoryInput.value;
-      const catSize = catSizeInput.value;
-      const space = spaceInput.value;
-      const mounting = mountingInput.value;
-
-      const words = description
-        .split(/[^a-z0-9]+/)
-        .filter(word => word.length > 2);
-
-      resultsSection.hidden = false;
-      resultGrid.innerHTML = "";
-
-      if (products.length === 0) {
-        showEmptyState(
-          "Our product team is checking specifications and sources. " +
-          "Verified recommendations will appear here as they become available."
-        );
-        resultsSection.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-
-      const matches = products
-        .map(product => ({
-          product,
-          score: scoreProduct(
-            product, words, description, selectedCategory, catSize, space, mounting
-          )
-        }))
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10);
-
-      if (matches.length === 0) {
-        showEmptyState(
-          "No verified listing currently matches all your selected preferences. " +
-          "Try a broader location or category. We will not recommend an item based on missing specifications."
-        );
-      } else {
-        matches.forEach(item => {
-          resultGrid.append(createProductCard(item.product));
-        });
-        resultsCount.textContent =
-          matches.length + (matches.length === 1 ? " result" : " results");
-      }
-
-      resultsSection.scrollIntoView({ behavior: "smooth" });
-    }
-
-    searchButton.addEventListener("click", searchProducts);
-
-    document.querySelectorAll(".category").forEach(button => {
-      button.addEventListener("click", () => {
-        if(searchButton.disabled) return;
-        categoryInput.value = button.dataset.category;
-
-        document.querySelectorAll(".category").forEach(item => {
-          item.classList.toggle("selected", item === button);
-        });
-
-        searchProducts();
-      });
-    });
-
-    categoryInput.addEventListener("change", () => {
-      document.querySelectorAll(".category").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.category === categoryInput.value
-        );
-      });
-    });
-
-    loadProducts().finally(()=>{searchButton.disabled=false;});
-  </script>
+  <script type="module" src="/assets/v06/finder-ui.mjs"></script>
 </body>
 </html>
 

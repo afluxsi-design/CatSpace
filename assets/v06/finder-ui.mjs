@@ -1,0 +1,49 @@
+import {searchApproved,compareApproved} from './approved-catalog.mjs';
+const $=id=>document.getElementById(id);
+const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
+const names={'CAT-TREE':'Large Cat Trees','CAT-WALL':'Cat Wall Furniture','CAT-WINDOW':'Window Perches'};
+const paths={trees:'/large-cat-trees/',wall:'/cat-wall-furniture/',window:'/window-perches/'};
+let products=[],loaded=false,loadError=false,current=null,selected=new Set();
+$('year').textContent=new Date().getFullYear();
+function message(text){$('query-guidance').textContent=text;}
+function updateCompare(){
+ const panel=$('compare-results');panel.replaceChildren();$('compare-count').textContent=selected.size+' of 4 selected';$('compare-clear').disabled=!selected.size;
+ if(!current||!selected.size){panel.append(create('p','Select two to four products from your results to compare.','helper'));return;}
+ const rows=compareApproved([...selected],current);
+ const table=create('table',null,'compare-table'),head=create('thead'),tr=create('tr');
+ tr.append(create('th','Specification'));for(const row of rows)tr.append(create('th',row.name));head.append(tr);table.append(head);
+ const body=create('tbody');const fields=[['Variant',r=>r.variant],['Maximum load (manufacturer)',r=>r.manufacturerLoadLb==null?null:r.manufacturerLoadLb+' lb'+(r.loadScope?' ('+r.loadScope+')':' (scope not recorded)')],['Overall width',r=>r.overallWidthIn==null?null:r.overallWidthIn+' in'],['Overall depth',r=>r.overallDepthIn==null?null:r.overallDepthIn+' in'],['Height',r=>r.heightIn==null?null:r.heightIn+' in'],['Still to check',r=>r.fit.unknown.join('; ')||'No unresolved entered measurements; verify installation'],['Product details',r=>r.description]];
+ for(const [label,fn] of fields){const line=create('tr');const th=create('th',label);th.scope='row';line.append(th);for(const r of rows)line.append(create('td',fn(r)||'Not documented'));body.append(line);}table.append(body);panel.append(table);
+}
+function card(item,p){
+ const el=create('article',null,'product-card');el.append(create('span',names[p.row.category_id],'product-category'),create('h3',p.name),create('p',p.row.brand||'','product-brand'),create('p','VERIFIED CATALOG LISTING','product-category'),create('p',p.row.variant||'','product-brand'),create('p',p.notes,'product-description'));
+ el.append(create('p',item.fit.status==='candidate'?'Entered checks documented — confirm installation before purchase.':'Compatibility still to confirm','product-category'));
+ if(item.fit.passed.length)el.append(create('p','Documented checks: '+item.fit.passed.join('; '),'product-description'));
+ if(item.fit.unknown.length)el.append(create('p','Still to check: '+item.fit.unknown.join('; '),'product-description'));
+ if(p.manufacturerSource){const source=create('a','Manufacturer information →','product-link');source.href=p.manufacturerSource;source.target='_blank';source.rel='noopener noreferrer';el.append(source);}
+ const label=create('label',null,'compare-choice'),check=create('input');check.type='checkbox';check.dataset.productId=p.id;check.checked=selected.has(p.id);label.append(check,document.createTextNode(' Compare this product'));el.append(label);
+ check.addEventListener('change',()=>{if(check.checked&&selected.size===4){check.checked=false;message('Choose up to four products to compare.');return;}if(check.checked)selected.add(p.id);else selected.delete(p.id);updateCompare();});return el;
+}
+function showEmpty(title,text,category){const el=create('div',null,'empty-state');el.style.gridColumn='1 / -1';el.append(create('h3',title),create('p',text));if(paths[category]){const a=create('a','Read the selection guide →','product-link');a.href=paths[category];el.append(a);}$('result-grid').append(el);}
+function readFilters(){const f={};for(const el of document.querySelectorAll('[data-filter]')){if(!el.value)continue;const k=el.dataset.filter;if(el.type==='number'){if(!el.checkValidity()||!Number.isFinite(el.valueAsNumber)||el.valueAsNumber<=0)throw new Error('Enter positive measurements and a whole number of cats.');f[k]=el.valueAsNumber;}else if(el.value==='true'||el.value==='false')f[k]=el.value==='true';else f[k]=el.value;}return f;}
+function search(){
+ if(!loaded)return;selected.clear();current=null;updateCompare();$('comparison').hidden=true;$('result-grid').replaceChildren();$('results').hidden=false;$('results-count').textContent='';
+ if(loadError){message('The catalog could not be loaded.');showEmpty('Catalog temporarily unavailable','Reload the page to try again.');return;}
+ const category=$('category').value,mount=$('mounting').value,byMount={wall:'CAT-WALL',window:'CAT-WINDOW',floor:'CAT-TREE'}[mount];
+ if(category!=='all'&&byMount&&category!==byMount){message('Furniture type and preferred location conflict.');showEmpty('Check your selections','Choose a matching furniture type and location.');return;}
+ try{current=searchApproved({query:$('needs').value,category:category==='all'?(byMount||null):category,filters:readFilters(),catSize:$('cat-size').value,space:$('space').value},products,location.origin);}catch(e){message(e instanceof RangeError?'Check your numeric filter values.':e.message||'Check your filters.');showEmpty('Check your search','No recommendation was made.');return;}
+ message(current.reason||current.guidance||'Compare the documented listings and confirm installation requirements.');
+ if(current.status==='clarify'){showEmpty('A little more detail is needed',current.reason||'Choose a furniture category.');return;}
+ const byId=new Map(current.catalog.map(p=>[p.id,p]));const items=[...current.results,...current.unconfirmed];
+ if(!items.length){showEmpty('No verified match yet','No approved listing matches the requested checks. Try broader requirements or read the selection guide.',current.category);$('results-count').textContent='0 listings';}
+ else{for(const item of items)$('result-grid').append(card(item,byId.get(item.id)));$('results-count').textContent=items.length+' listing'+(items.length===1?'':'s')+' · '+current.unconfirmed.length+' to confirm';$('comparison').hidden=false;}
+ $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('search-button').addEventListener('click',search);
+$('needs').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();search();}});
+function selectCategory(value){$('category').value=value;document.querySelectorAll('.category').forEach(el=>{const active=el.dataset.category===value;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active));});}
+$('category').addEventListener('change',()=>selectCategory($('category').value));
+document.querySelectorAll('.category').forEach(el=>el.addEventListener('click',()=>{if(loaded){selectCategory(el.dataset.category);search();}}));
+$('compare-clear').addEventListener('click',()=>{selected.clear();document.querySelectorAll('.compare-choice input').forEach(el=>el.checked=false);updateCompare();});
+async function load(){try{const r=await fetch('/api/products',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error();const data=await r.json();if(!Array.isArray(data.products))throw new Error();products=data.products;message(data.specificationsAvailable===false?'Catalog loaded. Verified measurements may be unavailable.':'Catalog loaded. Enter a query or choose a category.');}catch{loadError=true;message('Catalog unavailable. Reload the page to retry.');}finally{loaded=true;$('search-button').disabled=false;}}
+load();

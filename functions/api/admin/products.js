@@ -1,4 +1,10 @@
 
+// The preview currently shares production D1. Mutations are disabled on every preview host.
+function canWrite(request, env) {
+  const host = new URL(request.url).hostname;
+  return host === "catspace-6mk.pages.dev" || Boolean(env.ADMIN_WRITE_HOST && host === env.ADMIN_WRITE_HOST && !host.endsWith(".catspace-6mk.pages.dev"));
+}
+
 function authorize(request, env) {
   const expected = env.ADMIN_TOKEN;
   const supplied = request.headers.get("Authorization") || "";
@@ -61,6 +67,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!canWrite(request, env)) return json({ error: "Catalog changes are disabled in preview." }, 403);
   if (!authorize(request, env)) {
     return json({ error: "Unauthorized" }, 401);
   }
@@ -141,6 +148,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestPut({ request, env }) {
+  if (!canWrite(request, env)) return json({ error: "Catalog changes are disabled in preview." }, 403);
   if (!authorize(request, env)) {
     return json({ error: "Unauthorized" }, 401);
   }
