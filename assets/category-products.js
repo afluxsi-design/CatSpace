@@ -29,16 +29,29 @@ async function loadCategory(categoryId) {
       brand.textContent = product.brand || "";
       const description = document.createElement("p");
       description.textContent = product.editorial_summary || product.short_description || "See the product details.";
-      card.append(title, brand, description);
-      if (product.amazon_url) {
-        const link = document.createElement("a");
-        link.className = "text-link";
-        link.href = product.amazon_url;
-        link.target = "_blank";
-        link.rel = "nofollow sponsored noopener";
-        link.textContent = "View on Amazon →";
-        card.append(link);
+      card.append(title, brand);
+      if (product.variant) {
+        const variant = document.createElement("p");
+        variant.textContent = product.variant;
+        card.append(variant);
       }
+      card.append(description);
+      // Source links are not affiliate links. Do not publish unapproved URLs.
+      if (product.manufacturer_url) {
+        try {
+          const url = new URL(product.manufacturer_url);
+          if (url.protocol === "https:" && !url.username && !url.password && product.verified_at) {
+            const source = document.createElement("a");
+            source.className = "text-link";
+            source.href = url.href;
+            source.target = "_blank";
+            source.rel = "noopener noreferrer";
+            source.textContent = "Manufacturer information →";
+            card.append(source);
+          }
+        } catch { /* No link if the stored source is malformed. */ }
+      }
+      // Amazon links stay disabled until the reviewed affiliate integration is authorized.
       container.append(card);
     });
   } catch (error) {

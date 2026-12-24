@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import {searchApproved,compareApproved} from '../assets/v06/approved-catalog.mjs';
+import {onRequestGet} from '../functions/api/products.js';
+import {onRequestPost,onRequestPut} from '../functions/api/admin/products.js';
+const verified={product_id:'TEST-TREE',category_id:'CAT-TREE',name:'Synthetic tree fixture',manufacturer_url:'https://example.org/tree',verified_at:'2026-12-23',specifications:{maxLoadLb:22,loadScope:'per cat',mountType:'floor',footprintWidthIn:20,footprintDepthIn:18}};
+for(const [query,check] of [['cat tree for heavy cats','enter the actual cat weight'],['cat tree for multiple cats','enter the number of cats'],['cat tree for a small apartment','measure available floor width and depth']])test('qualitative query: '+query,()=>{const r=searchApproved({query},[verified]);assert.equal(r.results.length,0);assert.ok(r.unconfirmed[0].fit.unknown.includes(check));});
+test('documented numerical mismatch remains excluded',()=>{const r=searchApproved({query:'cat tree for a 30 lb cat'},[verified]);assert.equal(r.excludedCount,1);assert.equal(r.results.length+r.unconfirmed.length,0);});
+test('comparison rejects candidates not in returned results',()=>{const r=searchApproved({query:'cat tree'},[verified]);assert.equal(compareApproved(['TEST-TREE'],r).length,1);assert.throws(()=>compareApproved(['UNAPPROVED'],r));});
+test('real SQLite schema: public API hides pending inventory, keeps Amazon disabled and returns sourced measurements',async()=>{
+ const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+ assert.equal(db.prepare('SELECT count(*) AS n FROM products').get().n,18);
+ const id='WINDOW-001';db.prepare("UPDATE products SET status='active', verification_status='verified', manufacturer_url=?,verified_at=? WHERE product_id=?").run('https://example.org/test','2026-12-23',id);
+ const src=db.prepare("INSERT INTO product_sources(product_id,source_type,source_url,checked_at) VALUES(?,'manufacturer',?,?)").run(id,'https://example.org/test','2026-12-23').lastInsertRowid;
+ db.prepare("INSERT INTO product_specs(product_id,spec_key,spec_value,unit,source_id,verified_at) VALUES(?,?,?,?,?,?)").run(id,'maxLoadLb','40','lb',src,'2026-12-23');
+ db.prepare("INSERT INTO product_specs(product_id,spec_key,spec_value,unit,verified_at) VALUES(?,?,?,?,?)").run(id,'minGlassWidthIn','20','in','2026-12-23');
+ const DB={prepare:sql=>({all:async()=>({results:db.prepare(sql).all()})})};
+ const response=await onRequestGet({env:{DB}}),data=await response.json();assert.equal(response.status,200);assert.equal(data.products.length,1);assert.equal(data.products[0].product_id,id);assert.equal(data.products[0].amazon_url,null);assert.equal(data.products[0].specifications.maxLoadLb,40);assert.equal(data.products[0].specifications.minGlassWidthIn,undefined);assert.equal(data.specificationsAvailable,true);db.close();
+});
+test('preview writes blocked even with test token',async()=>{for(const handler of [onRequestPost,onRequestPut])assert.equal((await handler({request:new Request('https://integracion-v06.catspace-6mk.pages.dev/api/admin/products',{headers:{Authorization:'Bearer test'}}),env:{ADMIN_TOKEN:'test'}})).status,403);});
+test('intake manifest remains separate: 34 unique records, 30 core, 4 accessories, no approved links',()=>{const lines=readFileSync(new URL('../docs/catalog-review/v06-intake.tsv',import.meta.url),'utf8').trimEnd().split('\n').slice(1);const rows=lines.map(line=>line.split('\t'));assert.equal(rows.length,34);assert.equal(new Set(rows.map(r=>r[0])).size,34);assert.equal(rows.filter(r=>r[3]==='accessory').length,4);assert.ok(rows.every(r=>r[7]==='pending-owner-review'&&!r[8]&&!r[9]));});

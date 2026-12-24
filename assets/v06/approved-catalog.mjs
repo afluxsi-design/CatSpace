@@ -34,9 +34,13 @@ export function searchApproved({query='',category=null,filters={},catSize='any',
  const unknown=catalog.filter(p=>p.category===parsed.category&&!eligible.includes(p)).map(p=>({id:p.id,name:p.name,score:0,fit:{status:'unconfirmed',passed:[],failed:[],unknown:['manufacturer source or verification date not recorded']}}));
  const all=[...r.results,...r.unconfirmed,...unknown];const byId=new Map(catalog.map(p=>[p.id,p]));
  for(const item of all){const p=byId.get(item.id),checks=item.fit.unknown;
-  if(catSize==='large'&&parsed.filters?.catWeightLb==null)checks.push('enter the actual cat weight');
-  if(catSize==='multiple'&&parsed.filters?.catCount==null)checks.push('enter the number of cats');
-  if(space==='limited'&&p.category==='trees'&&(parsed.filters?.floorWidthIn==null||parsed.filters?.floorDepthIn==null))checks.push('measure available floor width and depth');
+  const q=query.normalize('NFKC').toLowerCase();
+  const heavy=catSize==='large'||/\b(?:heavy cats?|big cats?|maine coons?|ragdolls?|for (?:a |an )?(?:large|extra large) cats?)\b/.test(q);
+  const multiple=catSize==='multiple'||/\b(?:multiple cats|multi[ -]cat|several cats)\b/.test(q);
+  const limited=space==='limited'||/\b(?:small apartments?|limited (?:floor )?space|small spaces?)\b/.test(q);
+  if(heavy&&parsed.filters?.catWeightLb==null)checks.push('enter the actual cat weight');
+  if(multiple&&parsed.filters?.catCount==null)checks.push('enter the number of cats');
+  if(limited&&p.category==='trees'&&(parsed.filters?.floorWidthIn==null||parsed.filters?.floorDepthIn==null))checks.push('measure available floor width and depth');
   if(p.category==='window'&&p.mountType==='sill')checks.push('confirm windowsill geometry and mounting instructions');
   if(p.category==='window'&&!p.mountType)checks.push('confirm window mounting method');
   item.fit.unknown=[...new Set(checks)];item.fit.status=item.fit.unknown.length?'unconfirmed':'candidate';
