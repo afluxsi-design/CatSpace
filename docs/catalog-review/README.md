@@ -17,3 +17,7 @@ Las fuentes de estos tres pilotos son las URLs de sus filas en el TSV. No se alm
 
 ## Siguiente puerta de publicación
 Exportación de D1 por acceso autorizado, coincidencia exacta de variantes, registro de fuentes y especificaciones con unidad, revisión editorial y autorización de publicación. Verificar sitio/cuenta Amazon y enlaces del propietario por separado. No usar Preview para modificar D1 compartida. No ejecutar migraciones ni modificar main sin autorización.
+
+
+## Revisión incremental 24 de diciembre
+`rechecked-2026-12-24.json` conserva cuatro coincidencias de identidad de Amazon US y evidencia del fabricante. WINDOW-001/002 ya aparecían en la respuesta pública del propietario; WINDOW-004 y TREE-002 siguen pendientes. El Feandrea UPCT190G01 tiene un límite de 15.4 lb por gato, no 165 lb por gato. `d1-reconcile-readonly.sql` son dos SELECT, probados localmente con el seed original, para detectar correspondencias y conflictos en una copia autorizada de D1. No ejecutar como migración. Confirmar disponibilidad, variante, fuentes, especificaciones, imágenes autorizadas y aprobación antes de publicación. No activar afiliación.

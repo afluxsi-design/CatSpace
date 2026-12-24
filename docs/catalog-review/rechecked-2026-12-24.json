@@ -1,0 +1,98 @@
+{
+  "reviewed_on": "2026-12-24",
+  "scope": "Research only. Manufacturer information and accessible cached Amazon US product details; no live stock, price, installation or affiliate approval. No D1 state changes. Proposed specifications for later authorized review.",
+  "records": [
+    {
+      "product_id": "WINDOW-001",
+      "asin": "B0F9FB86V8",
+      "category_id": "CAT-WINDOW",
+      "model": "CWP08-WH-L",
+      "variant": "Cream White, Large",
+      "manufacturer_source": "https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch?variant=46649485132015",
+      "specifications": {
+        "maxLoadLb": 40,
+        "loadScope": "total",
+        "mountType": "suction"
+      },
+      "editorial_measurements": {
+        "bed_width_in": 24.8,
+        "bed_depth_in": 15.7,
+        "folded_projection_in": 4.3
+      },
+      "notes": "Amazon cached US item details match model and ASIN. Manufacturer family page lists exact model and Large measurements, but the linked page defaults to Medium. Bed dimensions do not establish required glass size. Stated whole-perch capacity, not per-cat allowance.",
+      "decision": "retain-existing-pending-d1-reconciliation",
+      "marketplace": "US",
+      "amazon_source": "https://www.amazon.com/dp/B0F9FB86V8"
+    },
+    {
+      "product_id": "WINDOW-002",
+      "asin": "B0CBTXSBFW",
+      "category_id": "CAT-WINDOW",
+      "model": "CWP03-L-GR",
+      "variant": "Natural wood/gray, 24 x 15 inch",
+      "manufacturer_source": "https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster",
+      "specifications": {
+        "maxLoadLb": 40,
+        "loadScope": "total",
+        "mountType": "sill"
+      },
+      "editorial_measurements": {
+        "bed_width_in": 24,
+        "bed_depth_in": 15,
+        "min_slot_depth_in": 0.5,
+        "max_sill_depth_in": 9,
+        "hook_thickness_in": 0.08
+      },
+      "notes": "Amazon cached US item details match model, ASIN and size. Confirm compatible slot and sill. No drilling or suction cups according to maker. Do not infer per-cat capacity or minimum glass width.",
+      "decision": "retain-existing-pending-d1-reconciliation",
+      "marketplace": "US",
+      "amazon_source": "https://www.amazon.com/dp/B0CBTXSBFW"
+    },
+    {
+      "product_id": "WINDOW-004",
+      "asin": "B07HMVB68D",
+      "category_id": "CAT-WINDOW",
+      "model": "100537804",
+      "variant": "Unheated, Tan Kitty Print, 24 x 14 inch",
+      "manufacturer_source": "https://khpet.com/products/deluxe-kitty-sill-with-bolster?variant=31885186957414",
+      "specifications": {
+        "maxLoadLb": 40,
+        "loadScope": "total",
+        "mountType": "sill"
+      },
+      "editorial_measurements": {
+        "bed_width_in": 24,
+        "bed_depth_in": 14,
+        "min_sill_depth_in": 2
+      },
+      "notes": "Cached US Amazon listing matches ASIN, model and Tan Kitty Print. Manufacturer page agrees on size, rating, sill depth and hook-and-loop or screw mounting. Manufacturer page showed sold out; current availability and exact mounting suitability not confirmed.",
+      "decision": "pending-variant-and-installation-review",
+      "marketplace": "US",
+      "amazon_source": "https://www.amazon.com/dp/B07HMVB68D"
+    },
+    {
+      "product_id": "TREE-002",
+      "asin": "B08MQ7ZD4G",
+      "category_id": "CAT-TREE",
+      "model": "UPCT190G01",
+      "variant": "Smoky Gray XXL 81.1 inch",
+      "manufacturer_source": "https://www.songmics.com/products/feandrea-multi-level-plush-cat-tree-upct165?variant=48317092004089",
+      "specifications": {
+        "maxLoadLb": 15.4,
+        "loadScope": "per cat",
+        "maxCats": 6,
+        "footprintWidthIn": 23.6,
+        "footprintDepthIn": 19.7,
+        "heightIn": 81.1,
+        "mountType": "floor"
+      },
+      "editorial_measurements": {
+        "total_static_load_lb": 165
+      },
+      "notes": "Manufacturer and cached US Amazon title match model. Overall measurements use manufacturer specification; Amazon item dimensions differ. At most 15.4 lb per cat; do not recommend for heavier cats or confuse 165 lb total static rating with individual capacity. Verify platform size and anti-tip instructions. Manufacturer page showed unavailable. Do not equate with tree-021 by height alone.",
+      "decision": "pending-medium-weight-tree-review",
+      "marketplace": "US",
+      "amazon_source": "https://www.amazon.com/dp/B08MQ7ZD4G"
+    }
+  ]
+}
