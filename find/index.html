@@ -396,7 +396,7 @@
       </label>
 
       <textarea
-        id="needs"
+        id="needs" maxlength="300"
         placeholder="Example: I have a large cat and limited floor space. I'm looking for a sturdy wall-mounted climbing setup..."
       ></textarea>
 
@@ -442,7 +442,8 @@
         </div>
       </div>
 
-      <button class="primary-button" id="search-button">
+      <p id="query-guidance" role="status" class="helper"></p>
+      <button class="primary-button" id="search-button" disabled>
         FIND MY MATCH
       </button>
 
@@ -505,7 +506,8 @@
     <p>© <span id="year"></span> CatSpace Guide. All rights reserved.</p>
   </footer>
 
-  <script>
+  <script type="module">
+    import {findV06} from "/assets/v06/finder-v06.mjs";
     const categoryNames = {
       "CAT-TREE": "Large Cat Trees",
       "CAT-WALL": "Cat Wall Furniture",
@@ -663,8 +665,15 @@
     }
 
     function searchProducts() {
+      const map = {"CAT-TREE":"trees","CAT-WALL":"wall","CAT-WINDOW":"window"};
+      const selected = map[categoryInput.value] || ({wall:"wall",window:"window",floor:"trees"})[mountingInput.value];
+      const analysis = findV06({input:{query:needsInput.value,category:selected,filters:{}},catalog:[],reviews:[],mode:"public"});
+      document.getElementById("query-guidance").textContent = analysis.reason || analysis.guidance || "Choose a furniture category to begin.";
+      if (analysis.status === "clarify") { resultsSection.hidden=true; return; }
+      const inferredCategory = Object.keys(map).find(k=>map[k]===analysis.category);
+      if (Object.keys(analysis.filters || {}).length) { resultsSection.hidden=false; showEmptyState("Your specific measurements or requirements need verified product specifications. No compatibility claim can be made yet."); return; }
       const description = normalize(needsInput.value);
-      const selectedCategory = categoryInput.value;
+      const selectedCategory = categoryInput.value === "all" ? (inferredCategory || "all") : categoryInput.value;
       const catSize = catSizeInput.value;
       const space = spaceInput.value;
       const mounting = mountingInput.value;
@@ -716,6 +725,7 @@
 
     document.querySelectorAll(".category").forEach(button => {
       button.addEventListener("click", () => {
+        if(searchButton.disabled) return;
         categoryInput.value = button.dataset.category;
 
         document.querySelectorAll(".category").forEach(item => {
@@ -735,7 +745,7 @@
       });
     });
 
-    loadProducts();
+    loadProducts().finally(()=>{searchButton.disabled=false;});
   </script>
 </body>
 </html>

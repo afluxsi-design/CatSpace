@@ -17,7 +17,7 @@ export async function onRequestGet({ env }) {
         p.variant,
         p.short_description,
         p.editorial_summary,
-        p.amazon_url,
+        NULL AS amazon_url,
         c.name AS category_name
       FROM products p
       LEFT JOIN categories c
