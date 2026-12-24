@@ -46,4 +46,10 @@ $('category').addEventListener('change',()=>selectCategory($('category').value))
 document.querySelectorAll('.category').forEach(el=>el.addEventListener('click',()=>{if(loaded){selectCategory(el.dataset.category);search();}}));
 $('compare-clear').addEventListener('click',()=>{selected.clear();document.querySelectorAll('.compare-choice input').forEach(el=>el.checked=false);updateCompare();});
 async function load(){try{const r=await fetch('/api/products',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error();const data=await r.json();if(!Array.isArray(data.products))throw new Error();products=data.products;message(data.specificationsAvailable===false?'Catalog loaded. Verified measurements may be unavailable.':'Catalog loaded. Enter a query or choose a category.');}catch{loadError=true;message('Catalog unavailable. Reload the page to retry.');}finally{loaded=true;$('search-button').disabled=false;}}
+// A buying-guide link can prefill the Finder. The user still confirms the search.
+const incoming = new URLSearchParams(location.search);
+const incomingCategory = incoming.get('category');
+if (Object.hasOwn(names, incomingCategory || '')) selectCategory(incomingCategory);
+const incomingQuery = incoming.get('q');
+if (incomingQuery) $('needs').value = incomingQuery.trim().slice(0, 200);
 load();
