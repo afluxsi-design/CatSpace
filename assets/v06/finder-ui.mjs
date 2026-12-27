@@ -66,4 +66,4 @@ const incomingCategory = incoming.get('category');
 if (Object.hasOwn(names, incomingCategory || '')) selectCategory(incomingCategory);
 const incomingQuery = incoming.get('q');
 if (incomingQuery) $('needs').value = incomingQuery.trim().slice(0, 300);
-load().then(()=>{if(incoming.get('run')==='1'&&$('needs').value.trim())search();});
+load().then(()=>{if(incoming.get('run')==='1')search();});
