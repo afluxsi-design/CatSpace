@@ -30,12 +30,14 @@ const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control
 // Match the exact active D1 identity and stored destination; never expose a tracking tag.
 const previewListings=new Map([
  ['WINDOW-001',{asin:'B0F9FB86V8',variant:'CWP08-WH-L, Large 24.8 x 15.7 inches, Cream White',source:'https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch'}],
- ['WINDOW-002',{asin:'B0CBTXSBFW',variant:'CWP03-L-GR, 24 x 15 inch, natural wood/gray bed',source:'https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster'}]
+ ['WINDOW-002',{asin:'B0CBTXSBFW',variant:'CWP03-L-GR, 24 x 15 inch, natural wood/gray bed',source:'https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster'}],
+ ['AMZ-B0FSKJRDV6',{asin:'B0FSKJRDV6',brand:'Globlazer',category:'CAT-TREE',variant:'S82-BG, Beige',source:'https://www.globlazer.com/products/s82-bg.html'}],
+ ['AMZ-B0CYPVQ2QR',{asin:'B0CYPVQ2QR',brand:'Globlazer',category:'CAT-TREE',variant:'F83-LG, Light Grey',source:'https://www.globlazer.com/products/f83-lg.html'}]
 ]);
 export function previewAmazonUrl(row,request){
  try{if(!['https://integracion-v06.catspace-6mk.pages.dev','https://catspacefinder.com'].includes(new URL(request?.url).origin))return null;}catch{return null;}
  const v=previewListings.get(row?.product_id);
- if(!v||row.brand!=='Zakkart'||row.category_id!=='CAT-WINDOW'||row.variant!==v.variant||row.manufacturer_url!==v.source||row.internal_asin!==v.asin||row.internal_marketplace!=='US'||!validDate(row.verified_at))return null;
+ if(!v||row.brand!==(v.brand??'Zakkart')||row.category_id!==(v.category??'CAT-WINDOW')||row.variant!==v.variant||row.manufacturer_url!==v.source||row.internal_asin!==v.asin||row.internal_marketplace!=='US'||!validDate(row.verified_at))return null;
  const url='https://www.amazon.com/dp/'+v.asin;
  return row.internal_amazon_url===url?url:null;
 }
