@@ -21,3 +21,6 @@ Exportación de D1 por acceso autorizado, coincidencia exacta de variantes, regi
 
 ## Revisión incremental 24 de diciembre
 `rechecked-2026-12-24.json` conserva cuatro coincidencias de identidad de Amazon US y evidencia del fabricante. WINDOW-001/002 ya aparecían en la respuesta pública del propietario; WINDOW-004 y TREE-002 siguen pendientes. El Feandrea UPCT190G01 tiene un límite de 15.4 lb por gato, no 165 lb por gato. `d1-reconcile-readonly.sql` son dos SELECT, probados localmente con el seed original, para detectar correspondencias y conflictos en una copia autorizada de D1. No ejecutar como migración. Confirmar disponibilidad, variante, fuentes, especificaciones, imágenes autorizadas y aprobación antes de publicación. No activar afiliación.
+
+## Batch 25 (27 December 2026)
+See [batch-25/README.md](batch-25/README.md). Original V0.6 archive and owner CSV exports recovered; no further export required for the local rehearsal. A consolidated, guarded batch is prepared but not executed. Only SET02 is eligible for the proposed publication; four other candidates gain evidence without approval. Confirm current production D1 before authorizing the batch. No change to the existing owner tag mapping.
