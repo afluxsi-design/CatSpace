@@ -1,6 +1,6 @@
 // Read-only gate for the current /api/products contract. No network, no approval or link generation.
 const cats=new Set(['CAT-TREE','CAT-WALL','CAT-WINDOW']);
-const numeric=new Set('maxLoadLb maxCats footprintWidthIn footprintDepthIn heightIn minGlassWidthIn minGlassHeightIn minClearWidthIn baseWidthIn baseDepthIn wallWidthIn wallHeightIn wallProjectionIn studSpacingIn studCount requiredProjectionIn'.split(' '));
+const numeric=new Set('maxLoadLb maxCats footprintWidthIn footprintDepthIn heightIn minGlassWidthIn minGlassHeightIn minClearWidthIn baseWidthIn baseDepthIn wallWidthIn wallHeightIn wallProjectionIn studSpacingIn studCount requiredProjectionIn bedWidthIn bedDepthIn foldClearanceIn minSillSlotDepthIn maxSillDepthIn'.split(' '));
 const textFields=['product_id','name','brand','category_id','category_name','subcategory','variant','short_description','editorial_summary','manufacturer_url','verified_at'];
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const nonempty=x=>typeof x==='string'&&x.trim().length>0;

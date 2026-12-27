@@ -3,7 +3,7 @@ import {gateCatalogV08,reconcileV08} from './catalog-gate-v08.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-export const SPEC_KEYS=['maxLoadLb','maxCats','footprintWidthIn','footprintDepthIn','heightIn','minGlassWidthIn','minGlassHeightIn','minClearWidthIn','baseWidthIn','baseDepthIn','wallWidthIn','wallHeightIn','wallProjectionIn','studSpacingIn','studCount','requiredProjectionIn','loadScope','mountType','anchorRequired'];
+export const SPEC_KEYS=['maxLoadLb','maxCats','footprintWidthIn','footprintDepthIn','heightIn','minGlassWidthIn','minGlassHeightIn','minClearWidthIn','baseWidthIn','baseDepthIn','wallWidthIn','wallHeightIn','wallProjectionIn','studSpacingIn','studCount','requiredProjectionIn','bedWidthIn','bedDepthIn','foldClearanceIn','minSillSlotDepthIn','maxSillDepthIn','loadScope','mountType','anchorRequired'];
 export function normalizeEvidence(records){
  if(!Array.isArray(records))throw new TypeError('Evidence must be an array');
  const ids=new Set();return records.map(e=>{
