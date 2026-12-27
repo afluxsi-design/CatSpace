@@ -16,10 +16,22 @@ function updateCompare(){
  for(const {label,values} of fields){const line=create('tr');const th=create('th',label);th.scope='row';line.append(th);for(const value of values)line.append(create('td',value));body.append(line);}table.append(body);panel.append(table);
 }
 function card(item,p){
- const el=create('article',null,'product-card');el.append(create('span',names[p.row.category_id],'product-category'),create('h3',p.name),create('p',p.row.brand||'','product-brand'),create('p','VERIFIED CATALOG LISTING','product-category'),create('p',p.row.variant||'','product-brand'),create('p',p.notes,'product-description'));
+ const el=create('article',null,'product-card');el.append(create('span',names[p.row.category_id],'product-category'),create('h3',p.name),create('p',p.row.variant||p.row.brand||'','product-brand'));
+ const facts=create('div',null,'product-facts');
+ if(p.manufacturerSource&&p.verifiedOn){
+  if(p.maxLoadLb!=null)facts.append(create('span',p.maxLoadLb+' lb'+(p.loadScope==='per cat'?' per cat':p.loadScope==='total'?' total':' (scope unknown)')));
+  if(p.bedWidthIn!=null&&p.bedDepthIn!=null)facts.append(create('span','Bed '+p.bedWidthIn+' × '+p.bedDepthIn+' in'));
+  const mount=({suction:'Suction cups',sill:'Windowsill-supported',wall:'Wall-mounted',floor:'Floor-standing'})[p.mountType];
+  if(mount)facts.append(create('span',mount));
+ }
+ if(facts.childNodes.length)el.append(facts);
+ el.append(create('p',p.row.short_description||p.notes,'product-description'));
  el.append(create('p',item.fit.status==='candidate'?(item.fit.passed.length?'Entered checks documented — confirm installation before purchase.':'Browse listing — verify compatibility before purchase.'):'Compatibility still to confirm','product-category'));
- if(item.fit.passed.length)el.append(create('p','Documented checks: '+item.fit.passed.join('; '),'product-description'));
- if(item.fit.unknown.length)el.append(create('p','Still to check: '+item.fit.unknown.join('; '),'product-description'));
+ const detail=create('details');detail.append(create('summary','Fit checks and product details'));
+ if(item.fit.passed.length)detail.append(create('p','Documented checks: '+item.fit.passed.join('; '),'product-description'));
+ if(item.fit.unknown.length){detail.append(create('p','Still to check: '+item.fit.unknown.join('; '),'product-description'));detail.open=true;}
+ if(p.notes&&p.notes!==p.row.short_description)detail.append(create('p',p.notes,'product-description'));
+ el.append(detail);
  if(p.manufacturerSource){const source=create('a','Manufacturer information →','product-link');source.href=p.manufacturerSource;source.target='_blank';source.rel='noopener noreferrer';el.append(source);}
  const label=create('label',null,'compare-choice'),check=create('input');check.type='checkbox';check.dataset.productId=p.id;check.checked=selected.has(p.id);label.append(check,document.createTextNode(' Compare this product'));el.append(label);
  check.addEventListener('change',()=>{if(check.checked&&selected.size===4){check.checked=false;message('Choose up to four products to compare.');return;}if(check.checked)selected.add(p.id);else selected.delete(p.id);updateCompare();});return el;
@@ -33,14 +45,14 @@ function search(){
  if(category!=='all'&&byMount&&category!==byMount){message('Furniture type and preferred location conflict.');showEmpty('Check your selections','Choose a matching furniture type and location.');return;}
  try{current=searchApproved({query:$('needs').value,category:category==='all'?(byMount||null):category,filters:readFilters(),catSize:$('cat-size').value,space:$('space').value},products,location.origin);}catch(e){message(e instanceof RangeError?'Check your numeric filter values.':e.message||'Check your filters.');showEmpty('Check your search','No recommendation was made.');return;}
  message(current.reason||current.guidance||'Compare the documented listings and confirm installation requirements.');
- if(current.status==='clarify'){showEmpty('A little more detail is needed',current.reason||'Choose a furniture category.');return;}
+ if(current.status==='clarify'){$('basic-filters').open=true;showEmpty('A little more detail is needed',current.reason||'Choose a furniture category.');return;}
  const byId=new Map(current.catalog.map(p=>[p.id,p]));const items=[...current.results,...current.unconfirmed];
  if(!items.length){showEmpty('No verified match yet','No approved listing matches the requested checks. Try broader requirements or read the selection guide.',current.category);$('results-count').textContent='0 listings';}
  else{for(const item of items)$('result-grid').append(card(item,byId.get(item.id)));$('results-count').textContent=items.length+' listing'+(items.length===1?'':'s')+' · '+current.unconfirmed.length+' to confirm';$('comparison').hidden=false;}
  $('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('search-button').addEventListener('click',search);
-$('needs').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();search();}});
+$('needs').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();search();}});
 function selectCategory(value){$('category').value=value;document.querySelectorAll('.category').forEach(el=>{const active=el.dataset.category===value;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active));});}
 $('category').addEventListener('change',()=>selectCategory($('category').value));
 document.querySelectorAll('.category').forEach(el=>el.addEventListener('click',()=>{if(loaded){selectCategory(el.dataset.category);search();}}));
@@ -51,5 +63,5 @@ const incoming = new URLSearchParams(location.search);
 const incomingCategory = incoming.get('category');
 if (Object.hasOwn(names, incomingCategory || '')) selectCategory(incomingCategory);
 const incomingQuery = incoming.get('q');
-if (incomingQuery) $('needs').value = incomingQuery.trim().slice(0, 200);
-load();
+if (incomingQuery) $('needs').value = incomingQuery.trim().slice(0, 300);
+load().then(()=>{if(incoming.get('run')==='1'&&$('needs').value.trim())search();});

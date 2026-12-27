@@ -382,6 +382,17 @@
     .compare-table th { background: var(--soft); }
     .secondary-button { border: 1px solid var(--accent); background: transparent; color: var(--accent-dark); padding: 8px 12px; cursor: pointer; }
     .secondary-button:disabled { opacity: .5; cursor: default; }
+    .finder .search-start { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .finder .search-start .primary-button { margin:10px 0 0; font-size:14px; letter-spacing:.3px; border-radius:4px; }
+    .finder textarea { min-height:72px; }
+    .finder .filter-summary { font-size:14px; font-weight:700; color:var(--accent-dark); }
+    .finder details { overflow-wrap:anywhere; }
+    .product-facts { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+    .product-facts span { background:var(--soft); border:1px solid var(--line); color:var(--ink); padding:5px 9px; font-size:12px; border-radius:4px; }
+    .product-card details { margin-top:12px; font-size:13px; }
+    .product-card summary { cursor:pointer; font-weight:600; }
+    .product-card .product-description { margin:8px 0; }
+    .primary-button:disabled { opacity:.6; cursor:wait; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -414,7 +425,12 @@
         id="needs" maxlength="300"
         placeholder="Example: window perch for a 20 lb cat, or cat tree for two cats..."
       ></textarea>
-
+      <div class="search-start">
+        <button class="primary-button" id="search-button" type="button" disabled>Find furniture</button>
+      </div>
+      <p id="query-guidance" role="status" class="helper"></p>
+      <details class="basic-filters" id="basic-filters">
+        <summary class="filter-summary">Refine your search (optional)</summary>
       <div class="filter-row">
         <div>
           <label class="field-label" for="category">FURNITURE TYPE</label>
@@ -502,11 +518,7 @@
         </div>
         <p class="helper">These two measurements select windowsill-supported furniture, not suction-cup mounts. Follow the exact product's fitting instructions.</p>
       </details>
-      <p id="query-guidance" role="status" class="helper"></p>
-      <button class="primary-button" id="search-button" disabled>
-        FIND MY MATCH
-      </button>
-
+      </details>
       <p class="helper">
         Only active products with verified catalog status can appear. We do not infer weight limits, dimensions or installation compatibility when those details are not documented.
       </p>

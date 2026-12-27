@@ -63,6 +63,16 @@
       background: #4d5b45;
     }
 
+    .home-search { margin: 25px 0 18px; }
+    .home-search label { display:block; font-size:13px; font-weight:700; margin-bottom:8px; }
+    .home-search-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .home-search input { flex:1 1 210px; min-width:0; font:inherit; border:1px solid var(--line); background:white; padding:14px; border-radius:4px; }
+    .home-search button { border:0; font:inherit; font-weight:700; cursor:pointer; }
+    .home-search input:focus-visible, .home-search button:focus-visible { outline:2px solid var(--sage-dark); outline-offset:3px; }
+    .problem-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; max-width:1150px; margin:auto; }
+    .problem-links a { background:white; border:1px solid var(--line); padding:18px; border-radius:6px; }
+    .problem-links strong { display:block; margin-bottom:6px; }
+    .problem-links span { color:var(--muted); font-size:13px; line-height:1.5; }
     @media (max-width: 650px) {
       .finder-invitation {
         padding: 25px 17px;
@@ -106,7 +116,15 @@
           Thoughtful guides to cat trees, wall furniture and window perches —
           helping you choose what fits your cat and your home.
         </p>
-        <a class="button" href="#categories">Explore the guides</a>
+        <form class="home-search" action="/find/" method="get" role="search">
+          <label for="home-query">What does your cat need?</label>
+          <input type="hidden" name="run" value="1">
+          <div class="home-search-row">
+            <input type="search" name="q" id="home-query" maxlength="300" placeholder="Window perch for a 20 lb cat" required>
+            <button class="button" type="submit">Find furniture</button>
+          </div>
+        </form>
+        <a class="text-link" href="#categories">Browse all three categories →</a>
       </div>
 
       <div class="hero-art" aria-label="Illustration of a cat resting on indoor furniture">
@@ -166,6 +184,21 @@
       </div>
     </section>
 
+    <section class="section" aria-labelledby="problem-heading">
+      <div class="section-heading">
+        <p class="eyebrow">SOLVE A REAL PROBLEM</p>
+        <h2 id="problem-heading">Find a solution for your home</h2>
+      </div>
+      <div class="problem-links">
+        <a href="/buying-guides/cat-tree-for-maine-coons/"><strong>My cat is large</strong><span>Compare capacity and usable resting space.</span></a>
+        <a href="/buying-guides/cat-tree-small-apartment/"><strong>I have a small apartment</strong><span>Check the full footprint and clearance.</span></a>
+        <a href="/buying-guides/cat-wall-furniture-renters/"><strong>I rent my home</strong><span>Understand mounting and permission requirements.</span></a>
+        <a href="/buying-guides/cat-window-perch-keeps-falling/"><strong>My window perch keeps falling</strong><span>Check the mount and compare alternatives.</span></a>
+        <a href="/buying-guides/cat-tree-for-two-cats/"><strong>I have more than one cat</strong><span>Compare load claims and resting areas.</span></a>
+        <a href="/buying-guides/window-perches-for-small-windows/"><strong>My window is small</strong><span>Measure glass and mounting clearance.</span></a>
+      </div>
+    </section>
+
     <section class="editorial-band">
       <div>
         <p class="eyebrow">OUR APPROACH</p>
@@ -221,8 +254,7 @@
 
     <section class="disclosure">
       <strong>Affiliate disclosure:</strong>
-      CatSpace Guide may earn a commission from qualifying purchases
-      made through links on this site. This does not affect our editorial assessments.
+      Amazon affiliate links are currently disabled pending authorization.
     </section>
   </main>
 
