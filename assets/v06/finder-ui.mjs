@@ -1,5 +1,6 @@
 import {searchApproved,compareApproved,comparisonFields} from './approved-catalog.mjs';
 import {appendPreviewAmazonLink} from '../amazon-preview.mjs';
+import {renderGuideSuggestions} from '../guide-search.mjs';
 const $=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
 const names={'CAT-TREE':'Large Cat Trees','CAT-WALL':'Cat Wall Furniture','CAT-WINDOW':'Window Perches'};
@@ -45,6 +46,8 @@ function showEmpty(title,text,category){const el=create('div',null,'empty-state'
 function readFilters(){const f={};for(const el of document.querySelectorAll('[data-filter]')){if(!el.value)continue;const k=el.dataset.filter;if(el.type==='number'){if(!el.checkValidity()||!Number.isFinite(el.valueAsNumber)||el.valueAsNumber<=0)throw new Error('Enter positive measurements and a whole number of cats.');f[k]=el.valueAsNumber;}else if(el.value==='true'||el.value==='false')f[k]=el.value==='true';else f[k]=el.value;}return f;}
 function search(){
  if(!loaded)return;selected.clear();current=null;updateCompare();$('comparison').hidden=true;$('result-grid').replaceChildren();$('results').hidden=false;$('results-count').textContent='';
+ renderGuideSuggestions($('related-solutions'),$('needs').value,document);
+ $('results').scrollIntoView({behavior:'smooth',block:'start'});
  if(loadError){message('The catalog could not be loaded.');showEmpty('Catalog temporarily unavailable','Reload the page to try again.');return;}
  const category=$('category').value,mount=$('mounting').value,byMount={wall:'CAT-WALL',window:'CAT-WINDOW',floor:'CAT-TREE'}[mount];
  if(category!=='all'&&byMount&&category!==byMount){message('Furniture type and preferred location conflict.');showEmpty('Check your selections','Choose a matching furniture type and location.');return;}
@@ -54,7 +57,6 @@ function search(){
  const byId=new Map(current.catalog.map(p=>[p.id,p]));const items=[...current.results,...current.unconfirmed];
  if(!items.length){showEmpty('No verified match yet','No approved listing matches the requested checks. Try broader requirements or read the selection guide.',current.category);$('results-count').textContent='0 listings';}
  else{for(const item of items)$('result-grid').append(card(item,byId.get(item.id)));$('results-count').textContent=items.length+' listing'+(items.length===1?'':'s')+' · '+current.unconfirmed.length+' to confirm';$('comparison').hidden=false;}
- $('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('search-button').addEventListener('click',search);
 $('needs').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();search();}});

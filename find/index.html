@@ -393,6 +393,13 @@
     .product-card summary { cursor:pointer; font-weight:600; }
     .product-card .product-description { margin:8px 0; }
     .primary-button:disabled { opacity:.6; cursor:wait; }
+    .related-solutions{margin:0 0 20px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+    .related-solutions h3{font:400 23px var(--serif);margin:0 0 12px}
+    .related-solutions ul{padding-left:19px;margin:8px 0 12px}
+    .related-solutions li{padding:4px 0}
+    .related-solutions p{font-size:13px;line-height:1.55;color:var(--muted);margin:5px 0 9px}
+    .related-solutions a{font-weight:650;color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
+    .related-solutions .guide-browse{display:inline-block;margin-top:6px;font-size:13px}
     [hidden] { display: none !important; }
     .amazon-preview-action{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:14px 0}.amazon-preview-link{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:12px 20px;background:#ffb23e;color:#20231f;border:1px solid #da941d;border-radius:6px;font-weight:700;font-size:14px;line-height:1.25;text-decoration:none}.amazon-preview-link:hover{background:#ffc467}.amazon-preview-link:focus-visible{outline:3px solid #4d5b45;outline-offset:3px}.amazon-preview-action small{font-size:11px;line-height:1.4;color:#60645d}
   </style>
@@ -427,7 +434,7 @@
         placeholder="Example: window perch for a 20 lb cat, or cat tree for two cats..."
       ></textarea>
       <div class="search-start">
-        <button class="primary-button" id="search-button" type="button" disabled>Find furniture</button>
+        <button class="primary-button" id="search-button" type="button" disabled>Find furniture &amp; solutions</button>
       </div>
       <p id="query-guidance" role="status" class="helper"></p>
       <details class="basic-filters" id="basic-filters">
@@ -561,6 +568,7 @@
         <span class="results-count" id="results-count"></span>
       </div>
 
+      <aside id="related-solutions" class="related-solutions" aria-label="Practical solutions" hidden></aside>
       <div class="result-grid" id="result-grid"></div>
       <section class="comparison" id="comparison" aria-label="Compare products" hidden>
         <h3>Compare your listings</h3>
