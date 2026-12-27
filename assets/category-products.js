@@ -20,6 +20,7 @@ async function loadCategory(categoryId) {
       container.append(note);
       return;
     }
+    const preview = await import("/assets/amazon-preview.mjs").catch(() => null);
     products.forEach(product => {
       const card = document.createElement("article");
       card.className = "product-placeholder";
@@ -51,7 +52,7 @@ async function loadCategory(categoryId) {
           }
         } catch { /* No link if the stored source is malformed. */ }
       }
-      // Amazon links stay disabled until the reviewed affiliate integration is authorized.
+      if (preview) preview.appendPreviewAmazonLink(card, product);
       container.append(card);
     });
   } catch (error) {

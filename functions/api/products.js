@@ -24,12 +24,29 @@ export function publicSpecifications(rows){
  return byId;
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
-export async function onRequestGet({env}){
+// Temporary purchase-path check: plain product links, only on the integration alias.
+// Match the exact active D1 identity and stored destination; never expose a tracking tag.
+const previewListings=new Map([
+ ['WINDOW-001',{asin:'B0F9FB86V8',variant:'CWP08-WH-L, Large 24.8 x 15.7 inches, Cream White',source:'https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch'}],
+ ['WINDOW-002',{asin:'B0CBTXSBFW',variant:'CWP03-L-GR, 24 x 15 inch, natural wood/gray bed',source:'https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster'}]
+]);
+export function previewAmazonUrl(row,request){
+ try{if(new URL(request?.url).origin!=='https://integracion-v06.catspace-6mk.pages.dev')return null;}catch{return null;}
+ const v=previewListings.get(row?.product_id);
+ if(!v||row.brand!=='Zakkart'||row.category_id!=='CAT-WINDOW'||row.variant!==v.variant||row.manufacturer_url!==v.source||row.internal_asin!==v.asin||row.internal_marketplace!=='US'||!validDate(row.verified_at))return null;
+ const url='https://www.amazon.com/dp/'+v.asin;
+ return row.internal_amazon_url===url?url:null;
+}
+export async function onRequestGet({env,request}){
  if(!env.DB)return json({error:'Database connection unavailable.'},503);
  try{
-  const {results}=await env.DB.prepare(`SELECT p.product_id,p.name,p.brand,p.category_id,p.subcategory,p.variant,p.short_description,p.editorial_summary,NULL AS amazon_url,c.name AS category_name,p.manufacturer_url,p.verified_at FROM products p JOIN categories c ON c.category_id=p.category_id WHERE p.status='active' AND p.verification_status='verified' AND c.active=1 ORDER BY c.sort_order,p.name`).all();
+  const {results}=await env.DB.prepare(`SELECT p.product_id,p.name,p.brand,p.category_id,p.subcategory,p.variant,p.short_description,p.editorial_summary,NULL AS amazon_url,c.name AS category_name,p.manufacturer_url,p.verified_at,p.asin AS internal_asin,p.marketplace AS internal_marketplace,p.amazon_url AS internal_amazon_url FROM products p JOIN categories c ON c.category_id=p.category_id WHERE p.status='active' AND p.verification_status='verified' AND c.active=1 ORDER BY c.sort_order,p.name`).all();
   let specifications=new Map(),specificationsAvailable=true;
   try{const data=await env.DB.prepare(`SELECT s.product_id,s.spec_key,s.spec_value,s.unit,s.verified_at AS spec_verified_at,src.checked_at AS source_checked_at,src.source_url FROM product_specs s JOIN product_sources src ON src.source_id=s.source_id AND src.product_id=s.product_id JOIN products p ON p.product_id=s.product_id JOIN categories c ON c.category_id=p.category_id WHERE s.verified_at IS NOT NULL AND s.verified_at<>'' AND src.checked_at IS NOT NULL AND src.checked_at<>'' AND src.source_type='manufacturer' AND p.status='active' AND p.verification_status='verified' AND c.active=1`).all();specifications=publicSpecifications(data.results||[]);}catch{specificationsAvailable=false;}
-  return json({products:results.map(p=>({...p,specifications:specifications.get(p.product_id)||{}})),specificationsAvailable});
+  return json({products:results.map(p=>{
+   const {internal_asin,internal_marketplace,internal_amazon_url,...publicRow}=p;
+   const url=previewAmazonUrl(p,request);
+   return {...publicRow,specifications:specifications.get(p.product_id)||{},...(url?{amazon_preview_url:url}:{})};
+  }),specificationsAvailable});
  }catch{return json({error:'Could not retrieve catalog.'},500);}
 }

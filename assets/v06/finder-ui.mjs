@@ -1,4 +1,5 @@
 import {searchApproved,compareApproved,comparisonFields} from './approved-catalog.mjs';
+import {appendPreviewAmazonLink} from '../amazon-preview.mjs';
 const $=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
 const names={'CAT-TREE':'Large Cat Trees','CAT-WALL':'Cat Wall Furniture','CAT-WINDOW':'Window Perches'};
@@ -33,6 +34,7 @@ function card(item,p){
  if(p.notes&&p.notes!==p.row.short_description)detail.append(create('p',p.notes,'product-description'));
  el.append(detail);
  if(p.manufacturerSource){const source=create('a','Manufacturer information →','product-link');source.href=p.manufacturerSource;source.target='_blank';source.rel='noopener noreferrer';el.append(source);}
+ appendPreviewAmazonLink(el,p.row);
  const label=create('label',null,'compare-choice'),check=create('input');check.type='checkbox';check.dataset.productId=p.id;check.checked=selected.has(p.id);label.append(check,document.createTextNode(' Compare this product'));el.append(label);
  check.addEventListener('change',()=>{if(check.checked&&selected.size===4){check.checked=false;message('Choose up to four products to compare.');return;}if(check.checked)selected.add(p.id);else selected.delete(p.id);updateCompare();});return el;
 }
