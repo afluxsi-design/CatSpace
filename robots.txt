@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 Disallow: /api/admin/
-Sitemap: https://catspace-6mk.pages.dev/sitemap.xml
+Sitemap: https://catspacefinder.com/sitemap.xml

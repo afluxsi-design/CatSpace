@@ -1,6 +1,6 @@
 # CatSpace Guide — estado del MVP
 
-CatSpace está publicado en Cloudflare Pages en https://catspace-6mk.pages.dev/ y el repositorio de origen es https://github.com/afluxsi-design/CatSpace.
+Dominio comercial registrado y conectado: https://catspacefinder.com/. La aplicación original sigue en producción; las mejoras se mantienen en la rama integracion-v06 hasta aprobar su publicación. El proyecto de Cloudflare Pages está en https://catspace-6mk.pages.dev/ y el repositorio de origen es https://github.com/afluxsi-design/CatSpace.
 
 ## Arquitectura actual
 - Sitio estático HTML/CSS/JavaScript.
@@ -21,7 +21,7 @@ El Finder usa el catálogo publicado y filtros editoriales de categoría, tamañ
 2. Configurar `ADMIN_TOKEN` como secret de Functions; nunca en el repositorio.
 3. Proteger `/admin/*` mediante Cloudflare Access.
 4. Verificar los endpoints de producción.
-5. Configurar el dominio propio cuando esté comprado.
+5. Confirmar HTTPS y las pruebas del dominio comercial; registrar https://catspacefinder.com/ en Amazon Associates antes de activar enlaces. Configurar CATSPACE_AMAZON_AUTHORIZED_HOST=catspacefinder.com en producción solo tras verificar la autorización. La administración de escritura en el dominio nuevo requiere ADMIN_WRITE_HOST autorizado; mantener el token como secret.
 6. Confirmar el Tracking ID de Amazon Associates US e incorporarlo solo donde corresponda.
 
 ## Lanzamiento

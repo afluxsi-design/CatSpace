@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {ownerLinks,ownerLinkFor,directOwnerUrl} from '../functions/api/owner-amazon-links.mjs';
 import {ownerAmazonUrl,onRequestGet} from '../functions/api/products.js';
 import {affiliateAmazonHref,appendPreviewAmazonLink} from '../assets/amazon-preview.mjs';
-const hostname='integracion-v06.catspace-6mk.pages.dev';
+const hostname='catspacefinder.com';
 const request=new Request('https://'+hostname+'/api/products');
 const enabled={CATSPACE_AMAZON_AUTHORIZED_HOST:hostname};
 const a={product_id:'WINDOW-001',brand:'Zakkart',category_id:'CAT-WINDOW',variant:'CWP08-WH-L, Large 24.8 x 15.7 inches, Cream White',manufacturer_url:'https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch',internal_asin:'B0F9FB86V8',internal_marketplace:'US',internal_amazon_url:'https://www.amazon.com/dp/B0F9FB86V8',verified_at:'2026-11-17'};
@@ -16,3 +16,12 @@ test('the two Zakkart product IDs do not authorize mismatched ASINs',()=>{assert
 test('paid link is blocked until exact site authorization and expires under existing guard',()=>{assert.equal(ownerAmazonUrl(a,request,{},'2026-12-27'),null);assert.equal(ownerAmazonUrl(a,request,enabled,'2026-12-27'),expected);assert.equal(ownerAmazonUrl(a,request,enabled,'2027-02-01'),null);assert.equal(ownerAmazonUrl(a,new Request('https://catspace-6mk.pages.dev/api/products'),enabled,'2026-12-27'),null);assert.equal(ownerAmazonUrl({...a,variant:'different'},request,enabled,'2026-12-27'),null);});
 test('API keeps pending rows and unapproved affiliate settings private',async()=>{const db=new DatabaseSync(':memory:');try{db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));for(const p of [a,b])db.prepare("UPDATE products SET brand=?,category_id=?,variant=?,manufacturer_url=?,asin=?,marketplace=?,amazon_url=?,verified_at=?,status='active',verification_status='verified' WHERE product_id=?").run(p.brand,p.category_id,p.variant,p.manufacturer_url,p.internal_asin,p.internal_marketplace,p.internal_amazon_url,p.verified_at,p.product_id);const DB={prepare:sql=>({all:async()=>({results:db.prepare(sql).all()})})};const r=await onRequestGet({env:{DB},request});assert.equal(r.status,200);const rows=(await r.json()).products;assert.equal(rows.length,2);assert.ok(rows.every(x=>x.amazon_url===null&&!x.amazon_affiliate&&!JSON.stringify(x).includes('-20')));}finally{db.close();}});
 test('client paid action uses explicit disclosure, sponsored relationship and correct destination',()=>{const product={amazon_affiliate:true,amazon_url:expected};assert.equal(affiliateAmazonHref(product,hostname),expected);for(const p of [{...product,amazon_affiliate:false},{...product,amazon_url:'https://evil.example/dp/B0F9FB86V8?tag=windowperches-001-20'},{...product,amazon_url:expected+'&tag=other-20'}])assert.equal(affiliateAmazonHref(p,hostname),null);assert.equal(affiliateAmazonHref(product,'catspace-6mk.pages.dev'),null);const node=()=>({children:[],append(...children){this.children.push(...children)}});globalThis.location={hostname};globalThis.document={createElement:node};try{const container=node();assert.equal(appendPreviewAmazonLink(container,product),true);const [a,note]=container.children[0].children;assert.equal(a.href,expected);assert.equal(a.rel,'sponsored noopener');assert.equal(a.textContent,'View on Amazon (paid link)');assert.match(note.textContent,/As an Amazon Associate I earn from qualifying purchases/);}finally{delete globalThis.location;delete globalThis.document;}});
+test('official domain retains ordinary purchase links while paid links are blocked on all preview hosts',()=>{
+ const previewHost='integracion-v06.catspace-6mk.pages.dev';
+ const previewReq=new Request('https://'+previewHost+'/api/products');
+ const previewEnv={CATSPACE_AMAZON_AUTHORIZED_HOST:previewHost};
+ assert.equal(ownerAmazonUrl(a,previewReq,enabled,'2026-12-27'),null);
+ assert.equal(ownerAmazonUrl(a,previewReq,previewEnv,'2026-12-27'),null);
+ assert.equal(ownerAmazonUrl(a,request,previewEnv,'2026-12-27'),null);
+ assert.equal(affiliateAmazonHref({amazon_affiliate:true,amazon_url:expected},previewHost),null);
+});

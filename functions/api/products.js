@@ -26,23 +26,24 @@ export function publicSpecifications(rows){
  return byId;
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
-// Temporary purchase-path check: plain product links, only on the integration alias.
+// Plain product links on the integration alias and the official domain.
 // Match the exact active D1 identity and stored destination; never expose a tracking tag.
 const previewListings=new Map([
  ['WINDOW-001',{asin:'B0F9FB86V8',variant:'CWP08-WH-L, Large 24.8 x 15.7 inches, Cream White',source:'https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch'}],
  ['WINDOW-002',{asin:'B0CBTXSBFW',variant:'CWP03-L-GR, 24 x 15 inch, natural wood/gray bed',source:'https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster'}]
 ]);
 export function previewAmazonUrl(row,request){
- try{if(new URL(request?.url).origin!=='https://integracion-v06.catspace-6mk.pages.dev')return null;}catch{return null;}
+ try{if(!['https://integracion-v06.catspace-6mk.pages.dev','https://catspacefinder.com'].includes(new URL(request?.url).origin))return null;}catch{return null;}
  const v=previewListings.get(row?.product_id);
  if(!v||row.brand!=='Zakkart'||row.category_id!=='CAT-WINDOW'||row.variant!==v.variant||row.manufacturer_url!==v.source||row.internal_asin!==v.asin||row.internal_marketplace!=='US'||!validDate(row.verified_at))return null;
  const url='https://www.amazon.com/dp/'+v.asin;
  return row.internal_amazon_url===url?url:null;
 }
-// Only the reviewed preview identities can use a supplied affiliate tag. Site authorization is explicit.
+// Paid links are restricted to the explicitly authorized official domain.
 export function ownerAmazonUrl(row,request,env={},today=new Date().toISOString().slice(0,10)){
  const plain=previewAmazonUrl(row,request);
- if(!plain||env.CATSPACE_AMAZON_AUTHORIZED_HOST!=='integracion-v06.catspace-6mk.pages.dev')return null;
+ if(!plain||env.CATSPACE_AMAZON_AUTHORIZED_HOST!=='catspacefinder.com')return null;
+ if(new URL(request.url).origin!=='https://catspacefinder.com')return null;
  const record=ownerLinkFor(row.internal_asin,row.category_id);
  if(!record)return null;
  const url=directOwnerUrl(record);

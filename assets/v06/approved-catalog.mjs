@@ -6,7 +6,7 @@ const categoryPaths={trees:'/large-cat-trees/',wall:'/cat-wall-furniture/',windo
 const numericKeys=['maxLoadLb','maxCats','footprintWidthIn','footprintDepthIn','heightIn','minGlassWidthIn','minGlassHeightIn','minClearWidthIn','baseWidthIn','baseDepthIn','wallWidthIn','wallHeightIn','wallProjectionIn','studSpacingIn','studCount','requiredProjectionIn','bedWidthIn','bedDepthIn','foldClearanceIn','minSillSlotDepthIn','maxSillDepthIn'];
 function https(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
 // Input is ONLY the server's active/verified catalog. Never load research candidates here.
-export function adaptApproved(rows,origin='https://catspace-6mk.pages.dev'){
+export function adaptApproved(rows,origin='https://catspacefinder.com'){
  const seen=new Set();return (Array.isArray(rows)?rows:[]).filter(r=>r&&categories[r.category_id]&&typeof r.product_id==='string'&&!seen.has(r.product_id)&&seen.add(r.product_id)).map(r=>{
   const category=categories[r.category_id],p={id:r.product_id,name:r.name||'Cat furniture',category,tags:[r.brand,r.category_name,r.variant,r.short_description,r.editorial_summary].filter(Boolean),notes:r.editorial_summary||r.short_description||'',sourceUrl:https(r.manufacturer_url)||new URL(categoryPaths[category],origin).href,manufacturerSource:https(r.manufacturer_url),verifiedOn:r.verified_at||null,status:'verified',editorialRole:'core-product',row:r};
   const specs=r.specifications||{};
