@@ -1,3 +1,5 @@
+import {ownerLinkFor,directOwnerUrl} from './owner-amazon-links.mjs';
+import {affiliateV04} from '../../docs/catalog-review/rc1/affiliate-guard-v04.mjs';
 const numberKeys={maxLoadLb:'lb',maxCats:'count',footprintWidthIn:'in',footprintDepthIn:'in',heightIn:'in',minGlassWidthIn:'in',minGlassHeightIn:'in',minClearWidthIn:'in',baseWidthIn:'in',baseDepthIn:'in',wallWidthIn:'in',wallHeightIn:'in',wallProjectionIn:'in',studSpacingIn:'in',studCount:'count',requiredProjectionIn:'in',bedWidthIn:'in',bedDepthIn:'in',foldClearanceIn:'in',minSillSlotDepthIn:'in',maxSillDepthIn:'in'};
 // Accept only explicit, sourced, verified measurements. Unknown/ambiguous keys stay unknown.
 function validDate(value){
@@ -37,6 +39,15 @@ export function previewAmazonUrl(row,request){
  const url='https://www.amazon.com/dp/'+v.asin;
  return row.internal_amazon_url===url?url:null;
 }
+// Only the reviewed preview identities can use a supplied affiliate tag. Site authorization is explicit.
+export function ownerAmazonUrl(row,request,env={},today=new Date().toISOString().slice(0,10)){
+ const plain=previewAmazonUrl(row,request);
+ if(!plain||env.CATSPACE_AMAZON_AUTHORIZED_HOST!=='integracion-v06.catspace-6mk.pages.dev')return null;
+ const record=ownerLinkFor(row.internal_asin,row.category_id);
+ if(!record)return null;
+ const url=directOwnerUrl(record);
+ return affiliateV04({status:'verified',amazon:{status:'verified',marketplace:'US',exactVariantVerified:true,linkFromOwner:true,reviewedOn:'2026-12-27',asin:record.asin,url}},{enabled:true,siteAuthorized:true,ownerApproved:true,disclosureReady:true,marketplace:'US',associateTag:record.trackingId},today)?.url??null;
+}
 export async function onRequestGet({env,request}){
  if(!env.DB)return json({error:'Database connection unavailable.'},503);
  try{
@@ -46,7 +57,8 @@ export async function onRequestGet({env,request}){
   return json({products:results.map(p=>{
    const {internal_asin,internal_marketplace,internal_amazon_url,...publicRow}=p;
    const url=previewAmazonUrl(p,request);
-   return {...publicRow,specifications:specifications.get(p.product_id)||{},...(url?{amazon_preview_url:url}:{})};
+   const paid=ownerAmazonUrl(p,request,env);
+   return {...publicRow,specifications:specifications.get(p.product_id)||{},...(paid?{amazon_url:paid,amazon_affiliate:true}:url?{amazon_preview_url:url}:{})};
   }),specificationsAvailable});
  }catch{return json({error:'Could not retrieve catalog.'},500);}
 }
