@@ -1,0 +1,241 @@
+[
+  {
+    "researchId": "tree-014",
+    "manufacturerSource": "https://www.songmics.com/products/feandrea-feandrea-72-6-inch-tall-cat-tree-tower-for-indoor-extra-large-cats-upct014?variant=48615090389241",
+    "checkedOn": "2026-12-24",
+    "facts": {
+      "sku": "UPCT014Y101S",
+      "color": "Summer Sand",
+      "footprintWidthIn": 21.6,
+      "footprintDepthIn": 17.7,
+      "heightIn": 72.6,
+      "maxLoadLb": 22,
+      "loadScope": "per cat",
+      "maxCats": 6,
+      "anchorRequired": true
+    },
+    "pending": "Exact Amazon variant, current listing and approved link",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "wall-play",
+    "manufacturerSource": "https://www.catastrophicreations.com/products/play-wall-cat-condo",
+    "checkedOn": "2026-12-24",
+    "facts": {
+      "configuration": "16 in on-center",
+      "studCount": 4,
+      "studSpacingIn": 16,
+      "wallWidthIn": 50.5,
+      "wallHeightIn": 48,
+      "wallProjectionIn": 11,
+      "hammockComponentTestLb": 65,
+      "shelfComponentTestLb": 85
+    },
+    "pending": "Exact finish and fabric; no complete system rating; exact Amazon variant",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "window-double",
+    "manufacturerSource": "https://khpet.com/collections/kitty-sills-ez-mount/products/k-h-ez-mount-double-window-hammock-cat-window-perch",
+    "checkedOn": "2026-12-24",
+    "facts": {
+      "minGlassWidthIn": 29.5,
+      "minGlassHeightIn": 12.5,
+      "requiredProjectionIn": 14,
+      "maxLoadLb": 50,
+      "loadScope": "total",
+      "glassSurface": "smooth-undivided",
+      "sleepSurfaceIn": [
+        23,
+        12
+      ]
+    },
+    "pending": "Exact color/SKU; individual resting surface rating not established; Amazon variant",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "tree-catit-giant",
+    "manufacturerSource": "https://www.catit.com/products/furniture/vesper-high-base-giant/",
+    "checkedOn": "2026-12-25",
+    "comparableSpecs": {
+      "heightIn": 53.7,
+      "footprintWidthIn": 35,
+      "footprintDepthIn": 25.2
+    },
+    "facts": {
+      "model": "52125",
+      "levels": 4
+    },
+    "pending": "No numeric load or simultaneous occupancy rating established; do not infer from breed marketing.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "window-universal",
+    "manufacturerSource": "https://khpet.com/collections/kitty-sills-ez-mount/products/universal-mount-kitty-sill",
+    "checkedOn": "2026-12-25",
+    "comparableSpecs": {
+      "minGlassWidthIn": 17,
+      "minClearWidthIn": 24,
+      "mountType": "suction"
+    },
+    "facts": {
+      "suctionCupCount": 3,
+      "cupClaimLbOver": 60,
+      "adjustableSupportLegs": true
+    },
+    "pending": "Cup claim is not a whole-bed rating. Confirm support legs and suitable glass, exact variant.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "wall-bridge",
+    "manufacturerSource": "https://www.catastrophicreations.com/products/wall-mounted-cat-bridge",
+    "checkedOn": "2026-12-25",
+    "comparableSpecs": {},
+    "facts": {
+      "lengthOptionsInFor16StudSpacing": [
+        34,
+        50,
+        66
+      ],
+      "lengthOptionInFor24StudSpacing": 50,
+      "testClaimLb": 65
+    },
+    "pending": "Accessory; lengths are options not interchangeable. Source shows inconsistent cm equivalents for 50/66-inch models. No numeric fit or load promoted until exact variant and instructions reviewed.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "tree-catit-high",
+    "manufacturerSource": "https://www.catit.com/products/furniture/vesper-base/",
+    "checkedOn": "2026-12-26",
+    "comparableSpecs": {
+      "heightIn": 47.8,
+      "footprintWidthIn": 22.1,
+      "footprintDepthIn": 22.1
+    },
+    "facts": {
+      "modelNumbers": [
+        "52045",
+        "52063",
+        "52046"
+      ],
+      "levels": 4
+    },
+    "pending": "Shared family page; match exact finish/model. No numerical load rating.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "tree-catit-xl",
+    "manufacturerSource": "https://www.catit.com/products/furniture/vesper-base/",
+    "checkedOn": "2026-12-26",
+    "comparableSpecs": {
+      "heightIn": 62.2,
+      "footprintWidthIn": 22.8,
+      "footprintDepthIn": 30.5
+    },
+    "facts": {
+      "modelNumbers": [
+        "52060"
+      ],
+      "levels": 5
+    },
+    "pending": "Walnut only on source; confirm width/depth orientation and load.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "tree-catit-double",
+    "manufacturerSource": "https://www.catit.com/products/furniture/vesper-base/",
+    "checkedOn": "2026-12-26",
+    "comparableSpecs": {
+      "heightIn": 40.75,
+      "footprintWidthIn": 25.5,
+      "footprintDepthIn": 25.5
+    },
+    "facts": {
+      "modelNumbers": [
+        "52048"
+      ],
+      "levels": 4
+    },
+    "pending": "Two dens; no numerical load or occupancy rating.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "wall-climb",
+    "manufacturerSource": "https://www.catastrophicreations.com/products/climb-wall-cat-condo",
+    "checkedOn": "2026-12-26",
+    "comparableSpecs": {
+      "wallWidthIn": 56.5,
+      "wallHeightIn": 44,
+      "wallProjectionIn": 11,
+      "studSpacingIn": 16,
+      "studCount": 4
+    },
+    "facts": {
+      "configuration": "16-inch on-center",
+      "alternate24InchVersion": true
+    },
+    "pending": "24-inch version is separate; do not transfer measurements. Product weight is not load capacity.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  },
+  {
+    "researchId": "window-selfwarm",
+    "manufacturerSource": "https://khpet.com/collections/cat-top-sellers/products/k-h-self-warming-window-lounger-cat-perch",
+    "checkedOn": "2026-12-26",
+    "comparableSpecs": {
+      "mountType": "suction"
+    },
+    "facts": {
+      "restingSurfaceIn": [
+        23,
+        12
+      ],
+      "suctionCupClaimLb": 50
+    },
+    "pending": "Cup claim is not whole-perch capacity. Resting surface is not minimum glass size.",
+    "asin": null,
+    "affiliateUrl": null,
+    "price": null,
+    "editorialApproved": false,
+    "ownerAuthorized": false
+  }
+]

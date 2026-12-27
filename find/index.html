@@ -479,6 +479,23 @@
           <label class="field-label">DRILLING PERMISSION<select data-filter="noDrill"><option value="">Not specified</option><option value="true">No drilling</option><option value="false">Drilling allowed</option></select></label>
           <label class="field-label">WALL MOUNTING POINTS<select data-filter="wallMountConfirmed"><option value="">Not confirmed</option><option value="true">Confirmed per manufacturer</option></select></label>
         </div>
+        <p class="helper">For precise wall or window measurements, enter the values in these optional fields. Keep the search phrase short. Leave unknown measurements blank rather than guessing.</p>
+        <div class="filter-row">
+          <label class="field-label">SURROUNDING WINDOW CLEARANCE (IN)<input type="number" min="0.1" step="any" data-filter="clearWidthIn"></label>
+          <label class="field-label">AVAILABLE WINDOW PROJECTION (IN)<input type="number" min="0.1" step="any" data-filter="windowProjectionIn"></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">AVAILABLE WALL WIDTH (IN)<input type="number" min="0.1" step="any" data-filter="wallWidthIn"></label>
+          <label class="field-label">AVAILABLE WALL HEIGHT (IN)<input type="number" min="0.1" step="any" data-filter="wallHeightIn"></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">AVAILABLE WALL PROJECTION (IN)<input type="number" min="0.1" step="any" data-filter="wallProjectionIn"></label>
+          <label class="field-label">STUD SPACING ON CENTER (IN)<input type="number" min="0.1" step="any" data-filter="studSpacingIn"></label>
+        </div>
+        <div class="filter-row">
+          <label class="field-label">AVAILABLE STUD COUNT<input type="number" min="1" step="1" data-filter="studCount"></label>
+          <label class="field-label">MOUNTING METHOD<select data-filter="mountType"><option value="">Not specified</option><option value="suction">Suction cups</option><option value="sill">Windowsill-supported</option><option value="floor">Floor-standing</option><option value="wall">Wall-mounted</option></select></label>
+        </div>
       </details>
       <p id="query-guidance" role="status" class="helper"></p>
       <button class="primary-button" id="search-button" disabled>

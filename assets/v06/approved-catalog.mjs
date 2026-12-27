@@ -1,4 +1,5 @@
 import {findV06, compareVisibleV06} from './finder-v06.mjs';
+import {preflightV07} from './query-safety-v07.mjs';
 
 const categories={'CAT-TREE':'trees','CAT-WALL':'wall','CAT-WINDOW':'window'};
 const categoryPaths={trees:'/large-cat-trees/',wall:'/cat-wall-furniture/',window:'/window-perches/'};
@@ -18,6 +19,8 @@ export function adaptApproved(rows,origin='https://catspace-6mk.pages.dev'){
  });
 }
 export function searchApproved({query='',category=null,filters={},catSize='any',space='any'}={},rows=[],origin){
+ const blocked=preflightV07({query,filters});
+ if(blocked)return {...blocked,catalog:[]};
  const catalog=adaptApproved(rows,origin);
  const input={query,category:categories[category]||null,filters,limit:50};
  const parsed=findV06({input,catalog:[],reviews:[],mode:'public'});
