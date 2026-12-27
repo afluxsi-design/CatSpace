@@ -57,7 +57,7 @@ export function evaluate(product,f){
   if(product.minClearWidthIn!=null&&f.glassWidthIn!=null&&f.clearWidthIn==null)unknown.push('surrounding clearance');
  }else if(f.glassWidthIn||f.glassHeightIn||f.clearWidthIn)unknown.push('window constraint not applicable to this category');
  if(f.noDrill===true){if(product.mountType==='wall'||product.anchorRequired===true)fail.push('no drilling');else if(product.mountType==='suction')passed.push('no drilling');else unknown.push('no drilling');}
- if(f.mountType)(f.mountType===product.mountType?passed:fail).push('mounting method');
+ if(f.mountType){if(!product.mountType)unknown.push('mounting method');else(f.mountType===product.mountType?passed:fail).push('mounting method');}
  // No Amazon price source has been approved. Never infer price from manufacturer or stale data.
  if(f.budgetUsd!=null)unknown.push('USD budget (no approved current price)');
  return {status:fail.length?'excluded':unknown.length?'unconfirmed':'candidate',failed:fail,unknown,passed};

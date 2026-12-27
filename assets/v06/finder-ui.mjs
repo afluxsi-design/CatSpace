@@ -1,4 +1,4 @@
-import {searchApproved,compareApproved} from './approved-catalog.mjs';
+import {searchApproved,compareApproved,comparisonFields} from './approved-catalog.mjs';
 const $=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
 const names={'CAT-TREE':'Large Cat Trees','CAT-WALL':'Cat Wall Furniture','CAT-WINDOW':'Window Perches'};
@@ -12,12 +12,12 @@ function updateCompare(){
  const rows=compareApproved([...selected],current);
  const table=create('table',null,'compare-table'),head=create('thead'),tr=create('tr');
  tr.append(create('th','Specification'));for(const row of rows)tr.append(create('th',row.name));head.append(tr);table.append(head);
- const body=create('tbody');const fields=[['Variant',r=>r.variant],['Maximum load (manufacturer)',r=>r.manufacturerLoadLb==null?null:r.manufacturerLoadLb+' lb'+(r.loadScope?' ('+r.loadScope+')':' (scope not recorded)')],['Overall width',r=>r.overallWidthIn==null?null:r.overallWidthIn+' in'],['Overall depth',r=>r.overallDepthIn==null?null:r.overallDepthIn+' in'],['Height',r=>r.heightIn==null?null:r.heightIn+' in'],['Still to check',r=>r.fit.unknown.join('; ')||'No unresolved entered measurements; verify installation'],['Product details',r=>r.description]];
- for(const [label,fn] of fields){const line=create('tr');const th=create('th',label);th.scope='row';line.append(th);for(const r of rows)line.append(create('td',fn(r)||'Not documented'));body.append(line);}table.append(body);panel.append(table);
+ const body=create('tbody');const fields=comparisonFields(rows);
+ for(const {label,values} of fields){const line=create('tr');const th=create('th',label);th.scope='row';line.append(th);for(const value of values)line.append(create('td',value));body.append(line);}table.append(body);panel.append(table);
 }
 function card(item,p){
  const el=create('article',null,'product-card');el.append(create('span',names[p.row.category_id],'product-category'),create('h3',p.name),create('p',p.row.brand||'','product-brand'),create('p','VERIFIED CATALOG LISTING','product-category'),create('p',p.row.variant||'','product-brand'),create('p',p.notes,'product-description'));
- el.append(create('p',item.fit.status==='candidate'?'Entered checks documented — confirm installation before purchase.':'Compatibility still to confirm','product-category'));
+ el.append(create('p',item.fit.status==='candidate'?(item.fit.passed.length?'Entered checks documented — confirm installation before purchase.':'Browse listing — verify compatibility before purchase.'):'Compatibility still to confirm','product-category'));
  if(item.fit.passed.length)el.append(create('p','Documented checks: '+item.fit.passed.join('; '),'product-description'));
  if(item.fit.unknown.length)el.append(create('p','Still to check: '+item.fit.unknown.join('; '),'product-description'));
  if(p.manufacturerSource){const source=create('a','Manufacturer information →','product-link');source.href=p.manufacturerSource;source.target='_blank';source.rel='noopener noreferrer';el.append(source);}

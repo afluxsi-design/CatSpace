@@ -27,6 +27,13 @@ export function searchApproved({query='',category=null,filters={},catSize='any',
   const unconfirmed=catalog.map(p=>({id:p.id,name:p.name,score:0,fit:{status:'unconfirmed',passed:[],failed:[],unknown:['choose a furniture category and confirm measurements']}}));
   return {status:unconfirmed.length?'needs-verification':'no-match',results:[],unconfirmed,catalog,excludedCount:0,guidance:'Choose a category to check your measurements.'};
  }
+ // Explicit mounting terms are requirements, not just relevance keywords.
+ if(parsed.category==='window'){
+  const q=query.normalize('NFKC').toLowerCase();
+  const mounts=[...(/\bsuction(?:[ -]+(?:cups?|mount(?:ed|ing)?))?\b/.test(q)?['suction']:[]),...(/\bhook[ -]on\b/.test(q)?['sill']:[])];
+  if(mounts.length>1||(mounts.length===1&&filters.mountType&&filters.mountType!==mounts[0]))return {...parsed,status:'clarify',reason:'Choose one window mounting method.',catalog};
+  if(mounts.length===1)input.filters={...filters,mountType:mounts[0]};
+ }
  // D1 already enforces the publication gate; use the numerical evaluator only on this approved subset.
  // Require a real source and recorded verification date; never synthesize reviews or dates.
  const eligible=catalog.filter(p=>p.manufacturerSource&&p.verifiedOn);
@@ -53,5 +60,24 @@ export function compareApproved(ids,result){
  if(!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length||ids.some(id=>!visible.has(id)))throw new RangeError('Select up to four visible listings.');
  // Reuse V06 comparison gate and supplement with already-published editorial descriptions.
  const rows=compareVisibleV06(ids,result,result.catalog),map=new Map(result.catalog.map(p=>[p.id,p]));
- return rows.map(row=>{const p=map.get(row.id);return {...row,variant:p.row.variant||null,description:p.notes,manufacturerSource:p.manufacturerSource}});
+ return rows.map(row=>{const p=map.get(row.id);return {...row,variant:p.row.variant||null,description:p.notes,manufacturerSource:p.manufacturerSource,mountType:p.mountType??null,anchorRequired:p.anchorRequired??null,maxCats:p.maxCats??null,minClearWidthIn:p.minClearWidthIn??null,requiredProjectionIn:p.requiredProjectionIn??null,wallWidthIn:p.wallWidthIn??null,wallHeightIn:p.wallHeightIn??null,wallProjectionIn:p.wallProjectionIn??null,studSpacingIn:p.studSpacingIn??null,studCount:p.studCount??null}});
+}
+
+// One presentation model for the existing comparison table. Unknown measurements are never inferred.
+export function comparisonFields(rows){
+ const n=(r,key,unit=' in')=>r[key]==null?null:r[key]+unit;
+ const windowGlass=r=>r.category==='window'&&r.mountType!=='sill';
+ const descriptors=[
+  ['Variant',r=>r.variant],['Mounting method',r=>({floor:'Floor-standing',wall:'Wall-mounted',suction:'Suction cups',sill:'Windowsill-supported'}[r.mountType]??null)],
+  ['Maximum load (manufacturer)',r=>r.manufacturerLoadLb==null?null:r.manufacturerLoadLb+' lb'+(r.loadScope?' ('+r.loadScope+')':' (scope not recorded)')],
+  ['Maximum number of cats',r=>n(r,'maxCats','')],
+  ['Overall width',r=>n(r,'overallWidthIn'),r=>r.category==='trees'],['Overall depth',r=>n(r,'overallDepthIn'),r=>r.category==='trees'],['Height',r=>n(r,'heightIn'),r=>r.category==='trees'],
+  ['Base width',r=>n(r,'baseWidthIn'),r=>r.category==='trees'],['Base depth',r=>n(r,'baseDepthIn'),r=>r.category==='trees'],
+  ['Anti-tip anchor required',r=>r.anchorRequired==null?null:r.anchorRequired?'Yes':'No',r=>r.category==='trees'],
+  ['Minimum glass width',r=>n(r,'minGlassWidthIn'),windowGlass],['Minimum glass height',r=>n(r,'minGlassHeightIn'),windowGlass],
+  ['Minimum surrounding clearance',r=>n(r,'minClearWidthIn'),r=>r.category==='window'],['Required window projection',r=>n(r,'requiredProjectionIn'),r=>r.category==='window'],
+  ['Wall width',r=>n(r,'wallWidthIn'),r=>r.category==='wall'],['Wall height',r=>n(r,'wallHeightIn'),r=>r.category==='wall'],['Wall projection',r=>n(r,'wallProjectionIn'),r=>r.category==='wall'],['Stud spacing',r=>n(r,'studSpacingIn'),r=>r.category==='wall'],['Stud count',r=>n(r,'studCount',''),r=>r.category==='wall'],
+  ['Still to check',r=>r.fit.unknown.join('; ')||(r.fit.passed.length?'No unresolved entered checks; verify installation':'No specific checks supplied; verify compatibility')],['Product details',r=>r.description]
+ ];
+ return descriptors.filter(([, ,applies])=>!applies||rows.some(applies)).map(([label,read,applies])=>({label,values:rows.map(r=>applies&&!applies(r)?'Not applicable':read(r)??'Not documented')}));
 }
