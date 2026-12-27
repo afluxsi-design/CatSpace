@@ -496,6 +496,11 @@
           <label class="field-label">AVAILABLE STUD COUNT<input type="number" min="1" step="1" data-filter="studCount"></label>
           <label class="field-label">MOUNTING METHOD<select data-filter="mountType"><option value="">Not specified</option><option value="suction">Suction cups</option><option value="sill">Windowsill-supported</option><option value="floor">Floor-standing</option><option value="wall">Wall-mounted</option></select></label>
         </div>
+        <div class="filter-row">
+          <label class="field-label">WINDOWSILL SLOT DEPTH (IN)<input type="number" min="0.01" step="any" data-filter="sillSlotDepthIn"></label>
+          <label class="field-label">WINDOWSILL DEPTH (IN)<input type="number" min="0.01" step="any" data-filter="sillDepthIn"></label>
+        </div>
+        <p class="helper">These two measurements select windowsill-supported furniture, not suction-cup mounts. Follow the exact product's fitting instructions.</p>
       </details>
       <p id="query-guidance" role="status" class="helper"></p>
       <button class="primary-button" id="search-button" disabled>

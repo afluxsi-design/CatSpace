@@ -1,4 +1,4 @@
-const numberKeys={maxLoadLb:'lb',maxCats:'count',footprintWidthIn:'in',footprintDepthIn:'in',heightIn:'in',minGlassWidthIn:'in',minGlassHeightIn:'in',minClearWidthIn:'in',baseWidthIn:'in',baseDepthIn:'in',wallWidthIn:'in',wallHeightIn:'in',wallProjectionIn:'in',studSpacingIn:'in',studCount:'count',requiredProjectionIn:'in'};
+const numberKeys={maxLoadLb:'lb',maxCats:'count',footprintWidthIn:'in',footprintDepthIn:'in',heightIn:'in',minGlassWidthIn:'in',minGlassHeightIn:'in',minClearWidthIn:'in',baseWidthIn:'in',baseDepthIn:'in',wallWidthIn:'in',wallHeightIn:'in',wallProjectionIn:'in',studSpacingIn:'in',studCount:'count',requiredProjectionIn:'in',bedWidthIn:'in',bedDepthIn:'in',foldClearanceIn:'in',minSillSlotDepthIn:'in',maxSillDepthIn:'in'};
 // Accept only explicit, sourced, verified measurements. Unknown/ambiguous keys stay unknown.
 function validDate(value){
  if(typeof value!=='string')return false;
