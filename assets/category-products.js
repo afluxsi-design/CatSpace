@@ -37,7 +37,8 @@ async function loadCategory(categoryId) {
         card.append(variant);
       }
       card.append(description);
-      // Source links are not affiliate links. Do not publish unapproved URLs.
+      // The approved Amazon purchase action is primary. Manufacturer references are optional.
+      if (preview) preview.appendPreviewAmazonLink(card, product);
       if (product.manufacturer_url) {
         try {
           const url = new URL(product.manufacturer_url);
@@ -47,12 +48,15 @@ async function loadCategory(categoryId) {
             source.href = url.href;
             source.target = "_blank";
             source.rel = "noopener noreferrer";
-            source.textContent = "Manufacturer information →";
-            card.append(source);
+            source.textContent = "Open manufacturer documentation (not an affiliate link)";
+            const references = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = "Technical source";
+            references.append(summary, source);
+            card.append(references);
           }
         } catch { /* No link if the stored source is malformed. */ }
       }
-      if (preview) preview.appendPreviewAmazonLink(card, product);
       container.append(card);
     });
   } catch (error) {

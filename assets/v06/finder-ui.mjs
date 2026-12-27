@@ -14,7 +14,10 @@ function updateCompare(){
  const table=create('table',null,'compare-table'),head=create('thead'),tr=create('tr');
  tr.append(create('th','Specification'));for(const row of rows)tr.append(create('th',row.name));head.append(tr);table.append(head);
  const body=create('tbody');const fields=comparisonFields(rows);
- for(const {label,values} of fields){const line=create('tr');const th=create('th',label);th.scope='row';line.append(th);for(const value of values)line.append(create('td',value));body.append(line);}table.append(body);panel.append(table);
+ for(const {label,values} of fields){const line=create('tr');const th=create('th',label);th.scope='row';line.append(th);for(const value of values)line.append(create('td',value));body.append(line);}table.append(body);
+ const shopRow=create('tr');const shopLabel=create('th','Shop on Amazon');shopLabel.scope='row';shopRow.append(shopLabel);
+ for(const row of rows){const cell=create('td');const product=current.catalog.find(p=>p.id===row.id)?.row;if(!product||!appendPreviewAmazonLink(cell,product))cell.append(create('span','No Amazon link available'));shopRow.append(cell);}body.append(shopRow);
+ panel.append(table);
 }
 function card(item,p){
  const el=create('article',null,'product-card');el.append(create('span',names[p.row.category_id],'product-category'),create('h3',p.name),create('p',p.row.variant||p.row.brand||'','product-brand'));
@@ -28,13 +31,13 @@ function card(item,p){
  if(facts.childNodes.length)el.append(facts);
  el.append(create('p',p.row.short_description||p.notes,'product-description'));
  el.append(create('p',item.fit.status==='candidate'?(item.fit.passed.length?'Entered checks documented — confirm installation before purchase.':'Browse listing — verify compatibility before purchase.'):'Compatibility still to confirm','product-category'));
- const detail=create('details');detail.append(create('summary','Fit checks and product details'));
+ appendPreviewAmazonLink(el,p.row);
+ const detail=create('details');detail.append(create('summary','Fit checks and technical information'));
  if(item.fit.passed.length)detail.append(create('p','Documented checks: '+item.fit.passed.join('; '),'product-description'));
  if(item.fit.unknown.length){detail.append(create('p','Still to check: '+item.fit.unknown.join('; '),'product-description'));detail.open=true;}
  if(p.notes&&p.notes!==p.row.short_description)detail.append(create('p',p.notes,'product-description'));
+ if(p.manufacturerSource){const source=create('a','Open manufacturer documentation (not an affiliate link)','product-link');source.href=p.manufacturerSource;source.target='_blank';source.rel='noopener noreferrer';detail.append(source);}
  el.append(detail);
- if(p.manufacturerSource){const source=create('a','Manufacturer information →','product-link');source.href=p.manufacturerSource;source.target='_blank';source.rel='noopener noreferrer';el.append(source);}
- appendPreviewAmazonLink(el,p.row);
  const label=create('label',null,'compare-choice'),check=create('input');check.type='checkbox';check.dataset.productId=p.id;check.checked=selected.has(p.id);label.append(check,document.createTextNode(' Compare this product'));el.append(label);
  check.addEventListener('change',()=>{if(check.checked&&selected.size===4){check.checked=false;message('Choose up to four products to compare.');return;}if(check.checked)selected.add(p.id);else selected.delete(p.id);updateCompare();});return el;
 }
