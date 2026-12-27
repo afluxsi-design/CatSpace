@@ -32,7 +32,8 @@ const previewListings=new Map([
  ['WINDOW-001',{asin:'B0F9FB86V8',variant:'CWP08-WH-L, Large 24.8 x 15.7 inches, Cream White',source:'https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch'}],
  ['WINDOW-002',{asin:'B0CBTXSBFW',variant:'CWP03-L-GR, 24 x 15 inch, natural wood/gray bed',source:'https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster'}],
  ['AMZ-B0FSKJRDV6',{asin:'B0FSKJRDV6',brand:'Globlazer',category:'CAT-TREE',variant:'S82-BG, Beige',source:'https://www.globlazer.com/products/s82-bg.html'}],
- ['AMZ-B0CYPVQ2QR',{asin:'B0CYPVQ2QR',brand:'Globlazer',category:'CAT-TREE',variant:'F83-LG, Light Grey',source:'https://www.globlazer.com/products/f83-lg.html'}]
+ ['AMZ-B0CYPVQ2QR',{asin:'B0CYPVQ2QR',brand:'Globlazer',category:'CAT-TREE',variant:'F83-LG, Light Grey',source:'https://www.globlazer.com/products/f83-lg.html'}],
+ ['AMZ-B0D2GZ4S1Q',{asin:'B0D2GZ4S1Q',brand:'FUKUMARU',category:'CAT-WALL',variant:'SET02, Gray',source:'https://fukumarupet.com/products/fukumaru-cat-wall-shelves-stable-safe-4-in-1-furniture-set'}]
 ]);
 export function previewAmazonUrl(row,request){
  try{if(!['https://integracion-v06.catspace-6mk.pages.dev','https://catspacefinder.com'].includes(new URL(request?.url).origin))return null;}catch{return null;}
