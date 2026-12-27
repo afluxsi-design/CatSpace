@@ -1,0 +1,14 @@
+# Restrict indexing of duplicate deployment hosts, not the official website.
+https://catspace-6mk.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.catspace-6mk.pages.dev/*
+  X-Robots-Tag: noindex
+# Static internal files are not search landing pages; this is not access control.
+/docs/*
+  X-Robots-Tag: noindex
+/tests/*
+  X-Robots-Tag: noindex
+/migrations/*
+  X-Robots-Tag: noindex
+/schema.sql
+  X-Robots-Tag: noindex
