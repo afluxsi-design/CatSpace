@@ -1,7 +1,7 @@
 query	cluster	intent	volume_status	original_guide_key	current_target_route	evidence
 cat tree for large cats	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree for heavy cats	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
-cat tree for senior cats	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
+cat tree for senior cats	trees	commercial investigation	unverified	large-cat-trees	/buying-guides/cat-furniture-for-senior-cats/	V0.6 original query-map; dedicated solution guide 2026-12-27
 cat tree for kittens	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree for tall ceilings	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree for low ceilings	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
@@ -10,7 +10,7 @@ cat tree for wide platforms	trees	commercial investigation	unverified	large-cat-
 cat tree for washable cushions	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree for solid wood construction	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree for stability	trees	commercial investigation	unverified	large-cat-trees	/buying-guides/cat-tree-keeps-wobbling/	V0.6 query map; dedicated solution guide 2026-12-27
-cat tree for scratching posts	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
+cat tree for scratching posts	trees	commercial investigation	unverified	large-cat-trees	/buying-guides/cat-scratching-couch/	V0.6 original query-map; dedicated solution guide 2026-12-27
 cat tree for multiple levels	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree for easy assembly	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
 cat tree per cat weight limit	trees	commercial investigation	unverified	large-cat-trees	/large-cat-trees/	V0.6 original query-map; coverage to review
@@ -30,7 +30,7 @@ cat wall furniture for wood studs	wall	commercial investigation	unverified	cat-w
 cat wall furniture for concrete walls	wall	commercial investigation	unverified	cat-wall-furniture	/cat-wall-furniture/	V0.6 original query-map; coverage to review
 cat wall furniture for drywall installation	wall	commercial investigation	unverified	cat-wall-furniture	/buying-guides/cat-wall-shelves-stud-spacing/	V0.6 query map; dedicated solution guide 2026-12-27
 cat wall furniture for small rooms	wall	commercial investigation	unverified	cat-wall-furniture	/cat-wall-furniture/	V0.6 original query-map; coverage to review
-cat wall furniture for senior cats	wall	commercial investigation	unverified	cat-wall-furniture	/cat-wall-furniture/	V0.6 original query-map; coverage to review
+cat wall furniture for senior cats	wall	commercial investigation	unverified	cat-wall-furniture	/buying-guides/cat-furniture-for-senior-cats/	V0.6 original query-map; dedicated solution guide 2026-12-27
 cat wall furniture for resting platforms	wall	commercial investigation	unverified	cat-wall-furniture	/cat-wall-furniture/	V0.6 original query-map; coverage to review
 cat wall furniture for modular layouts	wall	commercial investigation	unverified	cat-wall-furniture	/cat-wall-furniture/	V0.6 original query-map; coverage to review
 cat wall furniture for easy cleaning	wall	commercial investigation	unverified	cat-wall-furniture	/cat-wall-furniture/	V0.6 original query-map; coverage to review
@@ -53,7 +53,7 @@ cat window perch for window sills	window	commercial investigation	unverified	cat
 cat window perch for no drilling	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
 cat window perch for washable covers	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
 cat window perch for sunny windows	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
-cat window perch for senior cats	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
+cat window perch for senior cats	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-furniture-for-senior-cats/	V0.6 original query-map; dedicated solution guide 2026-12-27
 cat window perch for kittens	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
 cat window perch for foldable designs	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
 cat window perch for attachment safety	window	commercial investigation	unverified	cat-window-perches	/buying-guides/cat-window-perches/	V0.6 original query-map; coverage to review
@@ -77,3 +77,11 @@ cat tree keeps wobbling	trees	problem solving	unverified	cat-tree-keeps-wobbling
 how to stabilize a cat tree	trees	problem solving	unverified	cat-tree-keeps-wobbling	/buying-guides/cat-tree-keeps-wobbling/	New problem hypothesis; no measured volume
 cat wall shelves 16 inch studs	wall	commercial investigation	unverified	cat-wall-shelves-stud-spacing	/buying-guides/cat-wall-shelves-stud-spacing/	New problem hypothesis; no measured volume
 cat wall shelves 24 inch studs	wall	commercial investigation	unverified	cat-wall-shelves-stud-spacing	/buying-guides/cat-wall-shelves-stud-spacing/	New problem hypothesis; no measured volume
+cat scratching couch	trees	problem solving	unverified	cat-scratching-couch	/buying-guides/cat-scratching-couch/	New solution hypothesis; no measured volume
+cat tree to stop scratching furniture	trees	commercial investigation	unverified	cat-scratching-couch	/buying-guides/cat-scratching-couch/	New solution hypothesis; no measured volume
+how to enrich indoor cat environment	window	problem solving	unverified	indoor-cat-enrichment	/buying-guides/indoor-cat-enrichment/	New solution hypothesis; no measured volume
+furniture for bored indoor cats	window	commercial investigation	unverified	indoor-cat-enrichment	/buying-guides/indoor-cat-enrichment/	New solution hypothesis; no measured volume
+cat furniture for older cats	trees	commercial investigation	unverified	cat-furniture-for-senior-cats	/buying-guides/cat-furniture-for-senior-cats/	New solution hypothesis; no measured volume
+cat tree with easy access for senior cats	trees	commercial investigation	unverified	cat-furniture-for-senior-cats	/buying-guides/cat-furniture-for-senior-cats/	New solution hypothesis; no measured volume
+cat wont use cat tree	trees	problem solving	unverified	cat-wont-use-cat-tree	/buying-guides/cat-wont-use-cat-tree/	New solution hypothesis; no measured volume
+where to put a cat tree	trees	problem solving	unverified	cat-wont-use-cat-tree	/buying-guides/cat-wont-use-cat-tree/	New solution hypothesis; no measured volume
