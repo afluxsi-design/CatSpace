@@ -1,3 +1,4 @@
+import {catalogCompareHref} from './v06/comparison-entry.mjs';
 // Public cards render only the approved API feed. Never construct retailer links here.
 const catalogCategories=Object.freeze({"CAT-TREE":{"name":"Large cat trees","path":"/large-cat-trees/","kind":"tree"},"CAT-WALL":{"name":"Cat wall furniture","path":"/cat-wall-furniture/","kind":"wall"},"CAT-WINDOW":{"name":"Window perches","path":"/window-perches/","kind":"window"}});
 export function catalogSelection(rows,categoryId=null,limit=Infinity){
@@ -49,7 +50,7 @@ export function renderCatalog(container,rows,{categoryId=null,limit=Infinity,doc
   const actions=make('div',undefined,'catalog-actions');
   const hasPurchase=appendPurchase(actions,p);
   if(!hasPurchase)actions.append(make('p','Amazon link not available for this listing.','catalog-link-status'));
-  actions.append(link('Compare in Finder','/find/?category='+encodeURIComponent(p.category_id)+'&run=1','catalog-compare-link'));card.append(actions);
+  actions.append(link('Compare in Finder',catalogCompareHref(p),'catalog-compare-link'));card.append(actions);
   const details=make('details',undefined,'catalog-references');
   details.append(make('summary','Fit notes & technical source'));
   if(p.editorial_summary&&p.editorial_summary!==p.short_description)details.append(make('p',p.editorial_summary));
