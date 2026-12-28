@@ -2,14 +2,14 @@ name: Integration archive regression
 on:
   push:
     branches: [integracion-v06]
-    paths: ['.github/workflows/integration-archive.yml', 'tests/catalog-integration.test.mjs']
+    paths: ['.github/workflows/integration-archive.yml', 'tests/catalog-integration.test.mjs', 'docs/release/browser-check.mjs', 'docs/release/live-readonly-check.mjs']
 permissions:
   contents: read
 jobs:
   windows-source-archive:
     if: github.repository == 'afluxsi-design/CatSpace' && github.ref == 'refs/heads/integracion-v06'
     runs-on: windows-2022
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -32,3 +32,21 @@ jobs:
           node --experimental-sqlite --test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Write-Host "Source archive regression passed for $env:GITHUB_SHA"
+      - name: Browser regression on isolated fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location (Join-Path $env:RUNNER_TEMP 'CatSpace-source')
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --no-install playwright install chromium --only-shell
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-sqlite docs/release/browser-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Official and preview read-only diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          Set-Location (Join-Path $env:RUNNER_TEMP 'CatSpace-source')
+          node docs/release/live-readonly-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
