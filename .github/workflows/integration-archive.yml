@@ -2,7 +2,7 @@ name: Integration archive regression
 on:
   push:
     branches: [integracion-v06]
-    paths: ['.github/workflows/integration-archive.yml', 'tests/catalog-integration.test.mjs', 'docs/release/browser-check.mjs', 'docs/release/live-readonly-check.mjs']
+    paths: ['.github/workflows/integration-archive.yml', 'tests/catalog-integration.test.mjs', 'docs/release/browser-check.mjs', 'docs/release/live-readonly-check.mjs', 'docs/release/live-browser-check.mjs']
 permissions:
   contents: read
 jobs:
@@ -42,6 +42,12 @@ jobs:
           npx --no-install playwright install chromium --only-shell
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-sqlite docs/release/browser-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real live browser read-only
+        shell: pwsh
+        run: |
+          Set-Location (Join-Path $env:RUNNER_TEMP 'CatSpace-source')
+          node docs/release/live-browser-check.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Official and preview read-only diagnostics
         if: always()
