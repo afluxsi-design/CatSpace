@@ -17,3 +17,6 @@ Conservar fichas textuales y enlaces aprobados, sin copiar fotografías o genera
 
 ## Entrega
 El ZIP fuente con validación Windows sigue siendo el del commit 9001ad12bad8146eabcc766e828677331c9af792; los nuevos archivos de conciliación son documentación SQL, no cambios de aplicación. La versión comercial completa sigue pendiente de reconciliar D1, aprobar las variantes adicionales y verificar derechos de imágenes y autorización de publicación. No modificar main ni producción. No declarar el lote aplicado o final hasta revisar la exportación real. No repetir configuración de Search Console.
+
+## Offline import guard
+`audit-d1-export.mjs` accepts the single private CSV from the SELECT above. Node 22: `node docs/catalog-review/audit-d1-export.mjs path/to/private-export.csv`. No network or writes. It verifies exact headers, complete rows, consistent database totals, unique IDs, counts, embedded JSON and links between fit specifications and sources; it emits IDs and issue codes only. A complete snapshot does not imply product approval, live Amazon offer, correct units or authorized images. Keep input and output private. No second owner action required beyond the previously requested export.

@@ -13,3 +13,6 @@ Status: research only; no new listing is authorized. The exact 30 owner identiti
 Globlazer Z78-GN remains a previously researched candidate, not a new approval. https://www.globlazer.com/products/z78-gn.html and https://www.globlazer.com/spec/bc0289ffa2070c2e.html are useful model references; retain the earlier limitation on load and suitability and do not infer one overall footprint from the two separate bases. A secondary Amazon data page is not a current live offer check.
 
 Do not run additional D1 mutations on these leads. Add exact source/variant documentation to the existing batch only after the review gate passes. No changes to prices, tags or publication.
+
+## Follow-up, 28 December 2026
+PAWZ Road publishes an instruction index at https://www.pawzroad.com/blogs/cat-tree-installation-instruction. The retrieved page did not contain AMT0204. The third-party record https://device.report/pawz-road/am01-amt0204pk corroborates pink model identity and overall dimensions but is not a primary installation/load document. TREE-009 remains pending. Petkaray's primary WP-10 page still identifies Grey and package dimensions, not the exact Classic ASIN variant or usable bed/load. WINDOW-010 remains pending. No new publication or image clearance.
