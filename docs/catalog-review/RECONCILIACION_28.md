@@ -20,3 +20,6 @@ El ZIP fuente con validación Windows sigue siendo el del commit 9001ad12bad8146
 
 ## Offline import guard
 `audit-d1-export.mjs` accepts the single private CSV from the SELECT above. Node 22: `node docs/catalog-review/audit-d1-export.mjs path/to/private-export.csv`. No network or writes. It verifies exact headers, complete rows, consistent database totals, unique IDs, counts, embedded JSON and links between fit specifications and sources; it emits IDs and issue codes only. A complete snapshot does not imply product approval, live Amazon offer, correct units or authorized images. Keep input and output private. No second owner action required beyond the previously requested export.
+
+## Owner-list coverage (29 December)
+The same offline CSV command now reports coverage of all 30 owner candidates by exact US ASIN and category. Distinguishes public/pending matches, missing records, category or duplicate conflicts, ID reuse and public products outside the owner map. IDs only; no tags, URLs or automatic approval. Archived/replaced rows are not current candidates. No further export or change to the SQL is needed. Twelve synthetic checks ran in V8 on the same pure function serialized into the module; the existing 30-entry owner map was checked separately. Node CLI integration and real D1 remain untested in this run.

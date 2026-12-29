@@ -1,4 +1,6 @@
 // Offline only. Never imports into the site, sends network requests or writes D1.
+import {ownerLinks} from '../../functions/api/owner-amazon-links.mjs';
+import {reconcileOwnerCoverage} from './owner-coverage.mjs';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const columns=["db_products","db_sources","db_specs","db_public","product_id","name","brand","category_id","asin","marketplace","variant","status","verification_status","verified_at","public_visible","stored_us_destination_matches","sources","dated_manufacturer_sources","specs","dated_manufacturer_specs","unlinked_specs","other_current_same_asin","dated_exact_manufacturer_url","sources_json","fit_specs_json"];
@@ -52,5 +54,5 @@ function auditRows(rows){
  if(ids.size!==totals.db_products||sources!==totals.db_sources||specs!==totals.db_specs||visible!==totals.db_public)throw Error("Export incomplete or orphaned database records; reconcile totals");
  return {snapshotComplete:true,totals,publicWithFlags:result.filter(r=>r.public&&r.issues.length).length,rows:result,editorialApproved:false,publicationAuthorized:false};
 }
-export function auditD1Export(csv){return auditRows(parseD1Csv(csv,columns));}
+export function auditD1Export(csv){const rows=parseD1Csv(csv,columns);const result=auditRows(rows);return {...result,ownerCoverage:reconcileOwnerCoverage(rows,ownerLinks)};}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{if(process.argv.length!==3)throw Error('Supply one private CSV export');console.log(JSON.stringify(auditD1Export(readFileSync(process.argv[2],'utf8')),null,2));}catch(e){console.error(e.message);process.exitCode=2;}}
