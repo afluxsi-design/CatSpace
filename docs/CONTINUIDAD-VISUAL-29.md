@@ -21,3 +21,6 @@ Se unifica el encabezado de portada, Finder, tres categorías y biblioteca de gu
 
 ## Búsqueda visible — 29/12/2026
 Se añade formulario Search con lupa, Enter, foco y desplazamiento a resultados incluso sin coincidencias; se mantiene filtrado en vivo y corrección de apartment. Los accesos de tema limpian el filtro para evitar destinos ocultos. Validación estructural y prueba de lógica con DOM simulado; pendiente navegador y regresión completa. Sin cambios en API, D1, afiliación o main.
+
+## Aceptación del propietario — 29/12/2026
+El propietario informó «listo revisado y aprobado» tras comprobar la mejora del buscador de soluciones en Preview (commit 9b776b1). Se registra aceptación de esta mejora, no autorización de producción ni certificación de toda la aplicación. Pendientes: regresión completa del código actualizado, revisión móvil, enlaces afiliados autorizados, imágenes de productos y Pinterest.
