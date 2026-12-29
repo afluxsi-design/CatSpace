@@ -15,3 +15,6 @@ GitHub conectado con permisos push; rama predeterminada main. Último commit loc
 
 ## Actualización visual — 29-12-2026
 Base exacta del ZIP: 580518ea65ae697b92e4f0d327bf0895e5aee7db (integracion-v06). Se reaplica el overlay visual sobre esta base, no sobre main. 25 HTML públicos modificados y siete recursos nuevos en assets/brand. Node 22.16.0: 151/151 antes y después; suite completa local 151/151. Comparación byte a byte confirma que los archivos existentes ajenos a HTML público permanecen intactos antes de esta anotación. Sin cambios de API, D1, afiliación, scripts, DNS o producción. Chromium no completó la navegación dentro del límite; no se certifica UI móvil/escritorio. Pinterest y fotos específicas pendientes de verificación. Ilustraciones IA etiquetadas; portada usa imagen mural. No se ha subido ni desplegado. Reversión: descartar copia local.
+
+## Navegación — 29/12/2026
+Se unifica el encabezado de portada, Finder, tres categorías y biblioteca de guías con seis rutas existentes, Home visible, estado de página actual y navegación adaptable sin JavaScript. Se limita la altura del logo. Se verificaron identificadores y scripts fuera del encabezado antes de preparar los blobs. No se ha ejecutado regresión completa ni validación visual de este cambio; solo Preview, sin cambios en main, D1 o DNS.
