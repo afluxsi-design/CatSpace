@@ -9,6 +9,8 @@ export function attachGuideSearch(doc){
  const groups=[...doc.querySelectorAll("[data-solution-group]")],cards=groups.flatMap(g=>[...g.querySelectorAll("[data-solution-card]")]);
  function filter(){let n=0;for(const card of cards){card.hidden=!matchesGuide(input.value,card.textContent+" "+(card.dataset.keywords||""));if(!card.hidden)n++;}for(const group of groups)group.hidden=![...group.querySelectorAll("[data-solution-card]")].some(c=>!c.hidden);empty.hidden=n!==0;count.textContent=n+" "+(n===1?"solution":"solutions")+" to explore.";}
  panel.hidden=false;input.addEventListener("input",filter);filter();
+ panel.addEventListener("submit",event=>{event.preventDefault();filter();const results=doc.getElementById("solution-results"),title=doc.getElementById("solution-results-title");if(title){title.hidden=false;title.textContent=input.value.trim()?"Search results — "+count.textContent:"All solutions";}if(results){results.focus({preventScroll:true});results.scrollIntoView({block:"start",behavior:"auto"});}});
+ for(const jump of doc.querySelectorAll(".solution-jumps a"))jump.addEventListener("click",()=>{if(input.value){input.value="";filter();}const title=doc.getElementById("solution-results-title");if(title)title.hidden=true;});
 }
 if(typeof document!=='undefined')attachGuideSearch(document);
 

@@ -18,3 +18,6 @@ Base exacta del ZIP: 580518ea65ae697b92e4f0d327bf0895e5aee7db (integracion-v06).
 
 ## Navegación — 29/12/2026
 Se unifica el encabezado de portada, Finder, tres categorías y biblioteca de guías con seis rutas existentes, Home visible, estado de página actual y navegación adaptable sin JavaScript. Se limita la altura del logo. Se verificaron identificadores y scripts fuera del encabezado antes de preparar los blobs. No se ha ejecutado regresión completa ni validación visual de este cambio; solo Preview, sin cambios en main, D1 o DNS.
+
+## Búsqueda visible — 29/12/2026
+Se añade formulario Search con lupa, Enter, foco y desplazamiento a resultados incluso sin coincidencias; se mantiene filtrado en vivo y corrección de apartment. Los accesos de tema limpian el filtro para evitar destinos ocultos. Validación estructural y prueba de lógica con DOM simulado; pendiente navegador y regresión completa. Sin cambios en API, D1, afiliación o main.
