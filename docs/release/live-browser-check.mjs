@@ -21,6 +21,25 @@ try{
    page.setDefaultTimeout(15000);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const visit=async path=>assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
+   if(site==='preview'){
+    // Require the new brand markers in the deployed preview, not just a successful HTTP response.
+    for(const path of ['/','/large-cat-trees/','/cat-wall-furniture/','/window-perches/','/find/','/buying-guides/']){
+     const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+     assert.equal(response.status(),200);
+     assert.match(response.headers()['x-robots-tag']||'',/noindex/i);
+     assert.ok(await page.locator('header nav').getByRole('link',{name:'Home',exact:true}).isVisible());
+     assert.equal(await page.locator('footer a[href="https://www.pinterest.com/catspacefinder/"]').count(),1);
+     for(const img of await page.locator('img[src^="/assets/brand/"]').all()){
+      await img.scrollIntoViewIfNeeded();
+      const ok=await img.evaluate(async el=>{await el.decode();return el.naturalWidth===Number(el.getAttribute('width'))&&el.naturalHeight===Number(el.getAttribute('height'))&&el.naturalWidth>0;});
+      assert.ok(ok,'Image failed: '+path);
+     }
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow: '+path);
+     const paid=await page.locator('a[href*="amazon.com/"]').evaluateAll(nodes=>nodes.some(n=>new URL(n.href).searchParams.has('tag')));
+     assert.equal(paid,false);
+    }
+    console.log('PASS deployed branded preview: six routes at '+viewport.width+'px, noindex, no affiliate tags; no external navigation');
+   }
    await visit('/');
    await page.locator('#products .catalog-card').first().waitFor();
    await visit('/large-cat-trees/');
