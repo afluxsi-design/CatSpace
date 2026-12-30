@@ -17,3 +17,18 @@ test('gate catches missing link, wrong canonical and invented rating',()=>{
  const html='<title>Example</title><meta name="description" content="Example"><link rel="canonical" href="https://other.test/"><h1>Example</h1><a href="/missing/">Missing</a><script type="application/ld+json">{"aggregateRating":{}}</script>';
  assert.equal(auditPage('/',html,()=>false).errors.length,3);
 });
+
+for(const p of ["index.html","large-cat-trees/index.html","cat-wall-furniture/index.html","window-perches/index.html","find/index.html","buying-guides/index.html"]){
+ test('brand and social footer '+p,()=>{
+  const html=read(p);
+  assert.match(html,/<link\\b[^>]*rel="icon"[^>]*href="\\/assets\\/brand\\/favicon\\.png/);
+  assert.ok(html.includes('https://www.pinterest.com/catspacefinder/'));
+  for(const m of html.matchAll(/<img\\b[^>]*src="\\/assets\\/brand\\/([^"]+)"[^>]*>/gi)){
+   const [w,h]=m[1]==='logo.webp'?[870,625]:[1024,1536];
+   assert.ok(exists('assets/brand/'+m[1]));
+   assert.ok(m[0].includes('width="'+w+'"')&&m[0].includes('height="'+h+'"'));
+   assert.match(m[0],/alt="[^"]+"/);
+   if(m[1]!=='logo.webp')assert.ok(html.includes('AI-generated editorial illustration; not a product photo'));
+  }
+ });
+}
