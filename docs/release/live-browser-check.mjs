@@ -21,6 +21,25 @@ try{
    page.setDefaultTimeout(15000);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const visit=async path=>assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
+   // Lab-only LCP sample: fresh context, no click/scroll before observation.
+   // This is not CrUX, a field percentile, or a ranking guarantee.
+   await page.addInitScript(()=>{
+    window.__catspaceLabLcp=null;
+    if(PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint')){
+     const observer=new PerformanceObserver(list=>{
+      for(const entry of list.getEntries()){
+       window.__catspaceLabLcp={ms:entry.startTime,element:entry.element?.tagName||null};
+      }
+     });
+     observer.observe({type:'largest-contentful-paint',buffered:true});
+    }
+   });
+   const home=await page.goto(origin+'/',{waitUntil:'load'});
+   assert.equal(home.status(),200);
+   await page.waitForTimeout(1500);
+   const timing=await page.evaluate(()=>window.__catspaceLabLcp);
+   const valid=timing&&Number.isFinite(timing.ms)&&timing.ms>0;
+   console.log('LAB LCP '+JSON.stringify({site,viewport:viewport.width,ms:valid?Math.round(timing.ms):null,element:valid?timing.element:null,method:'fresh Chromium context; load + 1500ms; unthrottled; same-origin only; not field data'}));
    if(site==='preview'){
     // Require the new brand markers in the deployed preview, not just a successful HTTP response.
     for(const path of ['/','/large-cat-trees/','/cat-wall-furniture/','/window-perches/','/find/','/buying-guides/']){
@@ -33,6 +52,13 @@ try{
       await img.scrollIntoViewIfNeeded();
       const ok=await img.evaluate(async el=>{await el.decode();return el.naturalWidth===Number(el.getAttribute('width'))&&el.naturalHeight===Number(el.getAttribute('height'))&&el.naturalWidth>0;});
       assert.ok(ok,'Image failed: '+path);
+     }
+     const expectedArt={'/':'hero-editorial.webp','/cat-wall-furniture/':'wall-editorial.webp','/window-perches/':'window-editorial.webp'}[path];
+     if(expectedArt){
+      const editorial=page.locator('main .cs-editorial img[src="/assets/brand/'+expectedArt+'"]').first();
+      await editorial.waitFor();
+      assert.deepEqual(await editorial.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1536,1024]);
+      assert.match(await editorial.locator('..').innerText(),/AI-generated editorial illustration; not a product photo/);
      }
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow: '+path);
      const paid=await page.locator('a[href*="amazon.com/"]').evaluateAll(nodes=>nodes.some(n=>new URL(n.href).searchParams.has('tag')));
@@ -69,6 +95,26 @@ try{
    }else{
     await visit('/find/?category=CAT-TREE&q=cat%20tree&run=1');
     await page.locator('.product-card').first().waitFor();
+   }
+   if(site==='preview'){
+    // Use real, public catalog IDs; never navigate to the retailer.
+    for(const [category,path] of [['CAT-WALL','/cat-wall-furniture/'],['CAT-WINDOW','/window-perches/']]){
+     const rows=data.products.filter(p=>p.category_id===category);
+     if(!rows.length){console.log('LIVE editorial route not exercised: no public rows '+category);continue;}
+     await visit(path);
+     await page.waitForFunction(n=>document.querySelectorAll('#products .catalog-card').length===n,rows.length);
+     const art=page.locator('#products .catalog-editorial-link').first();
+     await art.waitFor();
+     const href=await art.getAttribute('href'),id=new URL(href,origin).searchParams.get('compare');
+     assert.ok(rows.some(p=>p.product_id===id));
+     await art.click();
+     await page.waitForURL('**/find/?**');
+     await page.waitForFunction(()=>document.getElementById('compare-count')?.textContent==='1 of 4 selected');
+     assert.ok(await page.locator('input[data-product-id="'+id+'"]').isChecked());
+     const paid=await page.locator('a[href*="amazon.com/"]').evaluateAll(nodes=>nodes.some(n=>new URL(n.href).searchParams.has('tag')));
+     assert.equal(paid,false);
+     console.log('PASS LIVE editorial to Finder '+category+' viewport '+viewport.width);
+    }
    }
    assert.deepEqual(errors,[]);
    passed++;console.log('PASS LIVE '+site+' viewport '+viewport.width+' (same-origin GET only, retailer href inspected without navigation)');
