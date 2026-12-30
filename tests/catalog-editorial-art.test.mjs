@@ -4,13 +4,13 @@ import {catalogEditorialArt,renderCatalog} from '../assets/catalog-cards.mjs';
 import {catalogCompareHref} from '../assets/v06/comparison-entry.mjs';
 import {existsSync} from 'node:fs';
 const row=(category_id,product_id='FIXTURE-001')=>({category_id,product_id,name:'Synthetic example'});
-for(const [cat,file] of [['CAT-TREE','large-cat-trees'],['CAT-WALL','cat-wall-furniture'],['CAT-WINDOW','window-perches']]){
+for(const [cat,file,width,height] of [['CAT-TREE','large-cat-trees',1024,1536],['CAT-WALL','wall-editorial',1536,1024],['CAT-WINDOW','window-editorial',1536,1024]]){
  test('editorial card '+cat,()=>{
   const p=row(cat),a=catalogEditorialArt(p);
   assert.equal(a.src,'/assets/brand/'+file+'.webp');
   assert.equal(a.href,catalogCompareHref(p));
   assert.equal(a.caption,'AI-generated editorial illustration; not a product photo');
-  assert.equal(a.width,1024);assert.equal(a.height,1536);assert.ok(a.alt);
+  assert.equal(a.width,width);assert.equal(a.height,height);assert.ok(a.alt);
   assert.ok(existsSync(new URL('..'+a.src,import.meta.url)));
  });
 }
@@ -31,7 +31,7 @@ test('rendered illustration stays lazy, labelled, and linked to exact comparison
  const container=new FakeElement('div'),p=row('CAT-WINDOW');
  renderCatalog(container,[p],{document:doc});
  const [img]=walk(container,'img'),[caption]=walk(container,'figcaption');
- assert.equal(img.loading,'lazy');assert.equal(img.decoding,'async');assert.equal(img.width,1024);
+ assert.equal(img.loading,'lazy');assert.equal(img.decoding,'async');assert.equal(img.width,1536);assert.equal(img.height,1024);
  assert.equal(caption.textContent,'AI-generated editorial illustration; not a product photo');
  const anchors=walk(container,'a');
  assert.equal(anchors.find(x=>x.className==='catalog-editorial-link').href,catalogCompareHref(p));

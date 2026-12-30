@@ -70,9 +70,30 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), 'Horizontal overflow on '+route);
   }
   console.log('PASS six branded pages, viewport '+viewport.width+' (local fixtures; image decode, navigation and layout)');
+  // Validate the exact linked editorial cards, including the two new landscape images.
+  for(const [path,id,category,file] of [
+   ['/cat-wall-furniture/','TEST-WALL-A','CAT-WALL','wall-editorial.webp'],
+   ['/window-perches/','TEST-WINDOW-A','CAT-WINDOW','window-editorial.webp']
+  ]){
+   await visit(path);
+   const card=page.locator('.catalog-card').filter({hasText:id});
+   await card.waitFor();
+   const imageLink=card.locator('.catalog-editorial-link');
+   const art=imageLink.locator('img');
+   await art.scrollIntoViewIfNeeded();
+   const actual=await art.evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight,el.loading,el.getAttribute('src')];});
+   assert.deepEqual(actual,[1536,1024,'lazy','/assets/brand/'+file]);
+   assert.equal(await imageLink.getAttribute('href'),await card.locator('.catalog-compare-link').getAttribute('href'));
+   await imageLink.click();await page.waitForURL('**/find/?**');await selected(1);
+   assert.equal(await page.locator('#category').inputValue(),category);
+   assert.equal(await page.locator('input[data-product-id="'+id+'"]').isChecked(),true);
+   assert.equal(await page.locator('.amazon-preview-link').count(),0);
+   console.log('PASS editorial image to exact Finder comparison '+id+', viewport '+viewport.width);
+  }
+
   await visit('/large-cat-trees/');
   await count('.catalog-card',2);
-  await page.locator('.catalog-card').filter({hasText:'TEST-TREE-A'}).locator('a.catalog-compare-link').click();
+  await page.locator('.catalog-card').filter({hasText:'TEST-TREE-A'}).locator('a.catalog-editorial-link').click();
   await page.waitForURL('**/find/?**');
   await selected(1);
   assert.equal(await page.locator('input[data-product-id="TEST-TREE-A"]').isChecked(),true);

@@ -33,15 +33,15 @@ export function catalogFacts(p){
 
 // Category editorial art only; no product photograph or commercial claim.
 const editorialImages=Object.freeze({
- 'CAT-TREE':{src:'/assets/brand/large-cat-trees.webp',alt:'Illustration of a cat tree in an indoor space'},
- 'CAT-WALL':{src:'/assets/brand/cat-wall-furniture.webp',alt:'Illustration of an indoor cat climbing wall'},
- 'CAT-WINDOW':{src:'/assets/brand/window-perches.webp',alt:'Illustration of a cat resting near a window'}
+ 'CAT-TREE':{src:'/assets/brand/large-cat-trees.webp',alt:'Illustration of a cat tree in an indoor space',width:1024,height:1536},
+ 'CAT-WALL':{src:'/assets/brand/wall-editorial.webp',alt:'AI-generated illustration of a cat resting on a wooden wall shelf',width:1536,height:1024},
+ 'CAT-WINDOW':{src:'/assets/brand/window-editorial.webp',alt:'AI-generated illustration of a cat resting on a cushioned windowsill perch',width:1536,height:1024}
 });
 export function catalogEditorialArt(p){
  if(!p||!Object.hasOwn(editorialImages,p.category_id))return null;
  const href=catalogCompareHref(p);
  const exact=/^[A-Za-z0-9_-]{3,60}$/.test(typeof p.product_id==='string'?p.product_id:'');
- return {...editorialImages[p.category_id],width:1024,height:1536,
+ return {...editorialImages[p.category_id],
   href:exact?href:catalogCategories[p.category_id].path,
   label:exact?'Compare '+(p.name||'this listing')+' in Finder':'Explore '+catalogCategories[p.category_id].name,
   caption:'AI-generated editorial illustration; not a product photo'};

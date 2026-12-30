@@ -24,7 +24,7 @@ for(const p of ["index.html","large-cat-trees/index.html","cat-wall-furniture/in
   assert.match(html,/<link\b[^>]*rel="icon"[^>]*href="\/assets\/brand\/favicon\.png/);
   assert.ok(html.includes('https://www.pinterest.com/catspacefinder/'));
   for(const m of html.matchAll(/<img\b[^>]*src="\/assets\/brand\/([^"]+)"[^>]*>/gi)){
-   const [w,h]=m[1]==='logo.webp'?[870,625]:[1024,1536];
+   const [w,h]=m[1]==='logo.webp'?[870,625]:['hero-editorial.webp','wall-editorial.webp','window-editorial.webp'].includes(m[1])?[1536,1024]:[1024,1536];
    assert.ok(exists('assets/brand/'+m[1]));
    assert.ok(m[0].includes('width="'+w+'"')&&m[0].includes('height="'+h+'"'));
    assert.match(m[0],/alt="[^"]+"/);
