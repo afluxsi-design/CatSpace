@@ -42,8 +42,8 @@ try{
    if(url.pathname==='/api/products')return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(unavailable?{error:'Fixture unavailable'}:data)});
    const pathname=url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname;
    const file=resolve(root,'.'+pathname);
-   if(!file.startsWith(root+sep)||!/^\/(?:index\.html|assets\/|large-cat-trees\/|find\/|buying-guides\/)/.test(pathname))return route.fulfill({status:404,body:''});
-   const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8'}[extname(file)];
+   if(!file.startsWith(root+sep)||!/^\/(?:index\.html|assets\/|large-cat-trees\/|cat-wall-furniture\/|window-perches\/|find\/|buying-guides\/)/.test(pathname))return route.fulfill({status:404,body:''});
+   const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webp':'image/webp','.png':'image/png','.ico':'image/x-icon'}[extname(file)];
    if(!mime)return route.fulfill({status:404,body:''});
    try{return await route.fulfill({status:200,contentType:mime,body:readFileSync(file)});}catch{return route.fulfill({status:404,body:''});}
   });
@@ -53,6 +53,23 @@ try{
   const visit=async path=>{const r=await page.goto(origin+path);assert.equal(r.status(),200);};
   const count=async (locator,n)=>{await page.waitForFunction(({s,n})=>document.querySelectorAll(s).length===n,{s:locator,n});};
   const selected=async n=>{await page.waitForFunction(n=>document.getElementById('compare-count')?.textContent===n+' of 4 selected',n);};
+  // Decode the actual branded images served from the extracted archive, not synthetic placeholders.
+  for(const route of ['/','/large-cat-trees/','/cat-wall-furniture/','/window-perches/','/find/','/buying-guides/']){
+   await visit(route);
+   assert.ok(await page.locator('header nav').getByRole('link',{name:'Home',exact:true}).isVisible());
+   const icon=await page.locator('link[rel="icon"]').getAttribute('href');
+   assert.ok(icon.startsWith('/assets/brand/favicon.png'));
+   const iconResponse=await page.evaluate(async p=>{const r=await fetch(p);return [r.ok,r.headers.get('content-type')];},icon);
+   assert.ok(iconResponse[0]&&iconResponse[1].includes('image/png'));
+   assert.equal(await page.locator('footer a[href="https://www.pinterest.com/catspacefinder/"]').count(),1);
+   for(const img of await page.locator('img[src^="/assets/brand/"]').all()){
+    await img.scrollIntoViewIfNeeded();
+    const actual=await img.evaluate(async el=>{await el.decode();return {w:el.naturalWidth,h:el.naturalHeight,declaredW:Number(el.getAttribute('width')),declaredH:Number(el.getAttribute('height')),alt:el.alt};});
+    assert.ok(actual.w>0&&actual.h>0&&actual.w===actual.declaredW&&actual.h===actual.declaredH&&actual.alt.length>0);
+   }
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), 'Horizontal overflow on '+route);
+  }
+  console.log('PASS six branded pages, viewport '+viewport.width+' (local fixtures; image decode, navigation and layout)');
   await visit('/large-cat-trees/');
   await count('.catalog-card',2);
   await page.locator('.catalog-card').filter({hasText:'TEST-TREE-A'}).locator('a.catalog-compare-link').click();
