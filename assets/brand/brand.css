@@ -12,3 +12,6 @@
 
 /* Editorial captions and social navigation. */
 .category .cs-image-note,.category-card .cs-image-note{display:block;color:#515b51;font:400 12px/1.45 system-ui,sans-serif;margin:5px 0 10px}.site-footer .cs-pinterest{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px;text-decoration:underline;text-underline-offset:3px}
+
+/* Editorial art in reviewed listing cards: category illustration, not SKU photography. */
+.catalog-editorial{margin:4px 0 12px;min-width:0}.catalog-editorial-link{display:block;background:#F5EFE4;border-radius:12px;overflow:hidden}.catalog-editorial img{display:block;width:100%;height:148px;object-fit:contain}.catalog-editorial figcaption{color:#515b51;font-size:11px;line-height:1.5;margin:5px 0 0}.catalog-editorial-link:focus-visible{outline:3px solid #80501F;outline-offset:3px}

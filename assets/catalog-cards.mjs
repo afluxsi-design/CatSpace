@@ -31,6 +31,22 @@ export function catalogFacts(p){
  return out;
 }
 
+// Category editorial art only; no product photograph or commercial claim.
+const editorialImages=Object.freeze({
+ 'CAT-TREE':{src:'/assets/brand/large-cat-trees.webp',alt:'Illustration of a cat tree in an indoor space'},
+ 'CAT-WALL':{src:'/assets/brand/cat-wall-furniture.webp',alt:'Illustration of an indoor cat climbing wall'},
+ 'CAT-WINDOW':{src:'/assets/brand/window-perches.webp',alt:'Illustration of a cat resting near a window'}
+});
+export function catalogEditorialArt(p){
+ if(!p||!Object.hasOwn(editorialImages,p.category_id))return null;
+ const href=catalogCompareHref(p);
+ const exact=/^[A-Za-z0-9_-]{3,60}$/.test(typeof p.product_id==='string'?p.product_id:'');
+ return {...editorialImages[p.category_id],width:1024,height:1536,
+  href:exact?href:catalogCategories[p.category_id].path,
+  label:exact?'Compare '+(p.name||'this listing')+' in Finder':'Explore '+catalogCategories[p.category_id].name,
+  caption:'AI-generated editorial illustration; not a product photo'};
+}
+
 export function renderCatalog(container,rows,{categoryId=null,limit=Infinity,document:doc,appendPurchase=()=>false}={}){
  const make=(tag,value,cls)=>{const el=doc.createElement(tag);if(value!==undefined)el.textContent=value;if(cls)el.className=cls;return el;};
  const link=(label,href,cls)=>{const a=make('a',label,cls);a.href=href;return a;};
@@ -44,6 +60,14 @@ export function renderCatalog(container,rows,{categoryId=null,limit=Infinity,doc
  for(const p of selection.products){
   const meta=catalogCategories[p.category_id],card=make('article',undefined,'product-placeholder catalog-card');
   card.append(make('span',meta.name,'catalog-kicker'),make('h3',p.name||'Cat furniture'),make('p',[p.brand,p.variant].filter(Boolean).join(' · '),'catalog-variant'));
+  const art=catalogEditorialArt(p);
+  if(art){
+   const figure=make('figure',undefined,'catalog-editorial');
+   const artLink=link(undefined,art.href,'catalog-editorial-link');
+   artLink.setAttribute('aria-label',art.label+' (category illustration, not a product photo)');
+   const img=make('img');img.src=art.src;img.alt=art.alt;img.width=art.width;img.height=art.height;img.loading='lazy';img.decoding='async';
+   artLink.append(img);figure.append(artLink,make('figcaption',art.caption,'cs-image-note'));card.append(figure);
+  }
   const facts=make('div',undefined,'catalog-facts');
   for(const fact of catalogFacts(p))facts.append(make('span',fact));
   card.append(facts,make('p',p.short_description||p.editorial_summary||'Check the current listing and manufacturer instructions.','catalog-description'));
