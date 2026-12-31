@@ -119,6 +119,25 @@ try{
   assert.equal(await page.locator('#category').inputValue(),'CAT-WINDOW');
   assert.equal(await page.locator('.amazon-preview-link').count(),0);
   passed++;console.log('PASS guide CTA runs Finder and returns relevant solutions, viewport '+viewport.width);
+  // Preserve the campaign landing URL and check the next step for narrow-window measurements.
+  await visit('/buying-guides/cat-window-perches/?utm_source=pinterest&utm_medium=organic_social&utm_campaign=catspace_launch&utm_content=p01');
+  await page.locator('main').getByRole('link',{name:'small windows',exact:true}).click();
+  await page.waitForURL('**/buying-guides/window-perches-for-small-windows/');
+  await page.getByRole('heading',{name:'Worked example: a narrow pane with blinds'}).waitFor();
+  await page.getByText(/uninterrupted glass is 20 inches wide and the total horizontal space around it is 25 inches/).waitFor();
+  await page.getByRole('link',{name:'Compare reviewed options',exact:true}).click();
+  await page.waitForURL('**/find/?**');
+  assert.equal(await page.locator('#category').inputValue(),'CAT-WINDOW');
+  await page.getByText('Advanced fit filters (optional)',{exact:true}).click();
+  const glass=page.locator('input[data-filter="glassWidthIn"]');
+  const clearance=page.locator('input[data-filter="clearWidthIn"]');
+  assert.ok(await glass.isVisible() && await clearance.isVisible());
+  await glass.fill('20');
+  await clearance.fill('25');
+  assert.equal(await glass.inputValue(),'20');
+  assert.equal(await clearance.inputValue(),'25');
+  assert.equal(await page.locator('.amazon-preview-link').count(),0);
+  passed++;console.log('PASS Pinterest landing guide to narrow-window example to separate Finder measurements, viewport '+viewport.width);
   unavailable=true;
   await visit('/find/?category=CAT-WINDOW&q=cat%20window%20perch&run=1');
   await page.getByText('Catalog temporarily unavailable',{exact:true}).waitFor();
@@ -129,5 +148,5 @@ try{
   await context.close();
  }
 }finally{await browser.close();}
-assert.equal(passed,8);
-console.log('BROWSER SCENARIOS PASSED '+passed+'/8 (synthetic data, no external requests)');
+assert.equal(passed,10);
+console.log('BROWSER SCENARIOS PASSED '+passed+'/10 (synthetic data, no external requests)');
