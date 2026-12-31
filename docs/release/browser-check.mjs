@@ -128,7 +128,8 @@ try{
   await page.getByRole('link',{name:'Compare reviewed options',exact:true}).click();
   await page.waitForURL('**/find/?**');
   assert.equal(await page.locator('#category').inputValue(),'CAT-WINDOW');
-  await page.getByText('Advanced fit filters (optional)',{exact:true}).click();
+  await page.locator('#basic-filters > summary').click();
+  await page.locator('details.advanced > summary').click();
   const glass=page.locator('input[data-filter="glassWidthIn"]');
   const clearance=page.locator('input[data-filter="clearWidthIn"]');
   assert.ok(await glass.isVisible() && await clearance.isVisible());
