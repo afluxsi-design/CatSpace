@@ -15,7 +15,8 @@ export function commercialWindowOptions(rows,origin,env={},today=new Date().toIS
  // Commercial links do not certify the provisional technical variant.
  const record=ownerLinkFor(c.asin,r.category_id);
  const age=(Date.parse(today)-Date.parse('2026-12-27'))/86400000;
- const paid=origin==='https://catspacefinder.com'&&env.CATSPACE_AMAZON_AUTHORIZED_HOST==='catspacefinder.com'&&Number.isFinite(age)&&age>=0&&age<=30?directOwnerUrl(record):null;
+ const discoveryApproved=String(env.CATSPACE_DISCOVERY_APPROVED_ASINS??'').split(',').map(v=>v.trim()).includes(c.asin);
+ const paid=discoveryApproved&&origin==='https://catspacefinder.com'&&env.CATSPACE_AMAZON_AUTHORIZED_HOST==='catspacefinder.com'&&Number.isFinite(age)&&age>=0&&age<=30?directOwnerUrl(record):null;
  return [{name:c.name,description:c.description,...(paid?{amazon_url:paid,amazon_affiliate:true}:{amazon_preview_url:r.amazon_url}),technical_status:'unverified'}];
  });
 }
