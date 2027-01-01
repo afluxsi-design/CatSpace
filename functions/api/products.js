@@ -29,6 +29,9 @@ const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control
 // Plain product links on the integration alias and the official domain.
 // Match the exact active D1 identity and stored destination; never expose a tracking tag.
 const previewListings=new Map([
+ // Owner-confirmed commercial identities; remain invisible until D1 activation.
+ ['AMZ-B0GKDF45YS',{asin:'B0GKDF45YS',brand:'Globlazer',category:'CAT-TREE',variant:'Z78-GN, Cactus Green, 78.7 in',source:'https://www.globlazer.com/products/z78-gn.html'}],
+ ['AMZ-B0D7Q3VQCM',{asin:'B0D7Q3VQCM',brand:'Feandrea',category:'CAT-TREE',variant:'UPCT330C01, Grass Green and Camel Brown',source:'https://www.songmics.com/products/feandrea-xl-cat-tree-68-1-inch-tall-cat-tower-upct330'}],
  ['WINDOW-001',{asin:'B0F9FB86V8',variant:'CWP08-WH-L, Large 24.8 x 15.7 inches, Cream White',source:'https://www.zakkart.com/products/snugcloud-foldable-cat-window-perch'}],
  ['WINDOW-002',{asin:'B0CBTXSBFW',variant:'CWP03-L-GR, 24 x 15 inch, natural wood/gray bed',source:'https://www.zakkart.com/products/zakkart-cat-perch-for-window-sill-with-bolster'}],
  ['AMZ-B0FSKJRDV6',{asin:'B0FSKJRDV6',brand:'Globlazer',category:'CAT-TREE',variant:'S82-BG, Beige',source:'https://www.globlazer.com/products/s82-bg.html'}],
