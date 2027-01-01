@@ -2,7 +2,7 @@
 // The preview currently shares production D1. Mutations are disabled on every preview host.
 function canWrite(request, env) {
   const host = new URL(request.url).hostname;
-  return host === "catspace-6mk.pages.dev" || Boolean(env.ADMIN_WRITE_HOST && host === env.ADMIN_WRITE_HOST && !host.endsWith(".catspace-6mk.pages.dev"));
+  return host === "catspacefinder.com" && env.ADMIN_WRITE_HOST === host;
 }
 
 function authorize(request, env) {
@@ -184,6 +184,14 @@ export async function onRequestPut({ request, env }) {
       return json({ error: "No editable fields supplied." }, 400);
     }
 
+    // Identity edits must return to review; never inherit an approval for a different SKU.
+    const identityFields = ["asin","marketplace","category_id","brand","variant","manufacturer_url","amazon_url"];
+    const identityChanged = identityFields.some(k => Object.hasOwn(updates,k) && updates[k] !== current[k]);
+    if (identityChanged) {
+      updates.status = "review";
+      updates.verification_status = "pending";
+      updates.verified_at = null;
+    }
     const nextStatus = updates.status ?? current.status;
     const nextVerification =
       updates.verification_status ?? current.verification_status;
@@ -202,6 +210,12 @@ export async function onRequestPut({ request, env }) {
       }, 400);
     }
 
+    if (nextVerification === "verified" && current.verification_status !== "verified") {
+      return json({error:"New approvals require the reviewed catalog release workflow."},400);
+    }
+    if (nextStatus === "active" && current.status !== "active") {
+      return json({error:"New publication requires the reviewed catalog release workflow."},400);
+    }
     if (updates.name !== undefined && !String(updates.name).trim()) {
       return json({ error: "Product name cannot be empty." }, 400);
     }
