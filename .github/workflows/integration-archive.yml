@@ -2,7 +2,6 @@ name: Integration archive regression
 on:
   push:
     branches: [integracion-v06]
-    paths: ['.github/workflows/integration-archive.yml', 'tests/catalog-integration.test.mjs', 'docs/release/browser-check.mjs', 'docs/release/live-readonly-check.mjs', 'docs/release/live-browser-check.mjs']
 permissions:
   contents: read
 jobs:
