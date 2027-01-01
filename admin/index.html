@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CatSpace Admin</title>
+  <meta name="robots" content="noindex,nofollow">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
     .admin-shell{max-width:1100px;margin:40px auto;padding:20px}
@@ -63,6 +64,13 @@
 
   <section class="admin-box">
     <h2>Product catalog</h2>
+    <p id="catalogCounts" aria-live="polite"></p>
+    <label for="catalogSearch">Search by name, ASIN or ID</label>
+    <input id="catalogSearch" type="search" placeholder="Search catalog">
+    <label for="catalogCategory">Category</label>
+    <select id="catalogCategory"><option value="">All categories</option><option value="CAT-TREE">Large Cat Trees</option><option value="CAT-WALL">Cat Wall Furniture</option><option value="CAT-WINDOW">Window Perches</option></select>
+    <label for="catalogStatus">Status</label>
+    <select id="catalogStatus"><option value="">All statuses</option><option value="review">Review</option><option value="active">Active</option><option value="unavailable">Unavailable</option><option value="replaced">Replaced</option><option value="archived">Archived</option></select>
     <div class="admin-table-wrap" id="results">
       Catalog is locked until authentication.
     </div>
@@ -145,12 +153,19 @@ async function loadCatalog() {
     renderProducts();
     setMessage("Catalog loaded: " + products.length + " products.");
   } catch (error) {
+    products = [];
+    renderProducts();
     setMessage(error.message);
   }
 }
 
 function renderProducts() {
-  if (!products.length) {
+  const q=document.getElementById("catalogSearch").value.trim().toLowerCase();
+  const category=document.getElementById("catalogCategory").value;
+  const status=document.getElementById("catalogStatus").value;
+  const visible=products.filter(p=>(!category||p.category_id===category)&&(!status||p.status===status)&&(!q||[p.name,p.asin,p.product_id,p.brand].some(v=>String(v??"").toLowerCase().includes(q))));
+  document.getElementById("catalogCounts").textContent=products.length+" total · "+products.filter(p=>p.status==="active"&&p.verification_status==="verified").length+" active/verified · "+visible.length+" matching";
+  if (!visible.length) {
     results.textContent = "No products registered.";
     return;
   }
@@ -161,18 +176,18 @@ function renderProducts() {
   const head = document.createElement("thead");
   head.innerHTML = `
     <tr>
-      <th>ID</th><th>Product</th><th>Category</th>
+      <th>ID</th><th>ASIN</th><th>Product</th><th>Category</th>
       <th>Status</th><th>Verification</th><th>Actions</th>
     </tr>`;
   table.appendChild(head);
 
   const tbody = document.createElement("tbody");
 
-  for (const p of products) {
+  for (const p of visible) {
     const tr = document.createElement("tr");
 
     for (const value of [
-      p.product_id, p.name, p.category_name,
+      p.product_id, p.asin, p.name, p.category_name,
       p.status, p.verification_status
     ]) {
       const td = document.createElement("td");
@@ -232,6 +247,7 @@ function renderProducts() {
   results.replaceChildren(table);
 }
 
+for(const id of ["catalogSearch","catalogCategory","catalogStatus"]) document.getElementById(id).addEventListener("input",renderProducts);
 document.getElementById("load").addEventListener("click", loadCatalog);
 document.getElementById("cancelEdit").addEventListener("click", resetForm);
 
