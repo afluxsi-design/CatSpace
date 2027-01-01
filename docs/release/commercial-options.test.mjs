@@ -18,7 +18,7 @@ const fixtures=[
 for(const [fn,category,asin,brand,variant] of fixtures){
  const row={product_id:'AMZ-'+asin,asin,marketplace:'US',brand,category_id:category,variant,status:'review',verification_status:'pending',amazon_url:'https://www.amazon.com/dp/'+asin};
  test('discovery preview is ordinary only: '+asin,()=>{
-  const result=fn([row],preview,env,validDate);
+  const result=fn([row],preview,{...env,CATSPACE_DISCOVERY_APPROVED_ASINS:asin},validDate);
   assert.equal(result.length,1); assert.equal(result[0].technical_status,'unverified');
   assert.equal(result[0].amazon_preview_url,row.amazon_url);
   assert.equal(Object.hasOwn(result[0],'amazon_url'),false);
@@ -32,12 +32,21 @@ for(const [fn,category,asin,brand,variant] of fixtures){
   assert.deepEqual(fn([row,{...row}],preview,env,validDate),[]);
  });
  test('discovery requires existing host authorization and review date: '+asin,()=>{
-  for(const [e,d] of [[{},validDate],[env,'2027-01-27'],[env,'2026-12-26'],[env,'invalid']]){
+  const approved={...env,CATSPACE_DISCOVERY_APPROVED_ASINS:asin};
+  for(const [e,d] of [[{},validDate],[env,validDate],[{...env,CATSPACE_DISCOVERY_APPROVED_ASINS:asin+'X'},validDate],[approved,'2027-01-27'],[approved,'2026-12-26'],[approved,'invalid']]){
    const result=fn([row],official,e,d);
    assert.equal(result.length,1);
    assert.equal(result[0].amazon_preview_url,row.amazon_url);
    assert.equal(Object.hasOwn(result[0],'amazon_url'),false);
   }
+ });
+}
+for(const [fn,category,asin,brand,variant] of fixtures){
+ test('discovery exact approval applies only to the isolated synthetic request: '+asin,()=>{
+  const row={product_id:'AMZ-'+asin,asin,marketplace:'US',brand,category_id:category,variant,status:'review',verification_status:'pending',amazon_url:'https://www.amazon.com/dp/'+asin};
+  const result=fn([row],official,{...env,CATSPACE_DISCOVERY_APPROVED_ASINS:asin},validDate);
+  assert.equal(result.length,1);assert.equal(result[0].technical_status,'unverified');assert.equal(result[0].amazon_affiliate,true);
+  assert.ok(result[0].amazon_url.startsWith(row.amazon_url+'?tag='));
  });
 }
 function mock(origin){
