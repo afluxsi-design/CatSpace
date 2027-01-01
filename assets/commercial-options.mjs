@@ -8,12 +8,14 @@ export async function loadCommercialOptions(container,category,fetcher=fetch,doc
  const data=await response.json();
  const cards=[];
  for(const p of Array.isArray(data.options)?data.options:[]){
- if(p.technical_status!=='unverified'||typeof p.name!=='string'||typeof p.description!=='string'||!/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}$/.test(p.amazon_preview_url))continue;
+ const paid=p.amazon_affiliate===true&&/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=[a-z0-9-]+-20$/.test(p.amazon_url);
+ const destination=paid?p.amazon_url:p.amazon_preview_url;
+ if(p.technical_status!=='unverified'||typeof p.name!=='string'||typeof p.description!=='string'||(!paid&&!/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}$/.test(destination)))continue;
  const card=doc.createElement('article');card.className='product-placeholder catalog-card';
  const title=doc.createElement('h3');title.textContent=p.name;
  const note=doc.createElement('p');note.textContent=p.description;
- const link=doc.createElement('a');link.className='button';link.href=p.amazon_preview_url;link.textContent='View on Amazon (non-affiliate)';link.rel='noopener noreferrer';link.target='_blank';
- card.append(title,note,link);cards.push(card);
+ const link=doc.createElement('a');link.className='button';link.href=destination;link.textContent=paid?'View on Amazon (paid link)':'View on Amazon (non-affiliate)';link.rel=paid?'sponsored noopener noreferrer':'noopener noreferrer';link.target='_blank';
+ card.append(title,note,link);if(paid){const disclosure=doc.createElement('p');disclosure.textContent='As an Amazon Associate I earn from qualifying purchases.';card.append(disclosure);}cards.push(card);
  }
  if(cards.length){container.replaceChildren(...cards);container.parentElement.hidden=false;}
  }catch{/* Leave section hidden when unavailable. */}
