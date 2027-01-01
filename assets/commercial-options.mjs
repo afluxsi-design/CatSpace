@@ -8,7 +8,7 @@ export async function loadCommercialOptions(container,category,fetcher=fetch,doc
  const data=await response.json();
  const cards=[];
  for(const p of Array.isArray(data.options)?data.options:[]){
- const paid=p.amazon_affiliate===true&&/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=[a-z0-9-]+-20$/.test(p.amazon_url);
+ const paid=doc.location?.origin==='https://catspacefinder.com'&&p.amazon_affiliate===true&&/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=[a-z0-9-]+-20$/.test(p.amazon_url);
  const destination=paid?p.amazon_url:p.amazon_preview_url;
  if(p.technical_status!=='unverified'||typeof p.name!=='string'||typeof p.description!=='string'||(!paid&&!/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}$/.test(destination)))continue;
  const card=doc.createElement('article');card.className='product-placeholder catalog-card';
